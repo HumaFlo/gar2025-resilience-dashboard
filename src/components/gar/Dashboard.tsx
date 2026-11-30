@@ -24,15 +24,81 @@ function Head({ label, title, children }: { label: string; title: string; childr
   );
 }
 
-function SeabornChart({ file, mobileFile, alt, values, className = "" }: { file: string; mobileFile?: string; alt: string; values: readonly string[]; className?: string }) {
+function SeabornChart({ file, alt, values }: { file: string; alt: string; values: readonly string[] }) {
   return (
-    <figure className={`gar-seaborn ${className}`.trim()}>
-      <picture>
-        {mobileFile && <source media="(max-width: 40rem)" srcSet={`${BASE}/charts/${mobileFile}.svg`} />}
-        <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
-      </picture>
+    <figure className="gar-seaborn">
+      <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
       <figcaption className="sr">{alt}. {values.join(". ")}.</figcaption>
     </figure>
+  );
+}
+
+function SpiralSystem() {
+  const [selected, setSelected] = useState(1);
+  const spiral = SPIRALS.find((s) => s.n === selected) ?? SPIRALS[0];
+
+  const choose = (n: number, focus = false) => {
+    setSelected(n);
+    if (focus) requestAnimationFrame(() => document.getElementById(`spiral-node-${n}`)?.focus());
+  };
+
+  const move = (e: React.KeyboardEvent<HTMLButtonElement>, n: number) => {
+    const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
+    const backward = e.key === "ArrowLeft" || e.key === "ArrowUp";
+    if (!forward && !backward) return;
+    e.preventDefault();
+    const next = forward ? (n === 3 ? 1 : n + 1) : (n === 1 ? 3 : n - 1);
+    choose(next, true);
+  };
+
+  return (
+    <div className="gar-spiral-system">
+      <div className="gar-spiral-orbit" role="group" aria-label="Three connected disaster-risk spirals">
+        <svg viewBox="0 0 600 500" aria-hidden="true">
+          <defs>
+            <marker id="spiral-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" />
+            </marker>
+          </defs>
+          <path d="M260 88 C 155 75 45 185 82 350" />
+          <path d="M95 405 C 170 485 345 500 420 430" />
+          <path d="M425 410 C 550 335 510 145 340 105" />
+        </svg>
+        <div className="gar-spiral-orbit__nodes">
+          {SPIRALS.map((s) => (
+            <div key={s.n} className={`gar-spiral-orbit__step gar-spiral-orbit__step--${s.n}`}>
+              <button
+                type="button"
+                id={`spiral-node-${s.n}`}
+                className="gar-spiral-orbit__node"
+                aria-pressed={selected === s.n}
+                aria-controls="spiral-detail"
+                onClick={() => choose(s.n)}
+                onKeyDown={(e) => move(e, s.n)}
+              >
+                <span className="gar-spiral-orbit__number num" aria-hidden="true">{s.n}</span>
+                <strong>{s.title}</strong>
+                <span>{s.sub}</span>
+              </button>
+              {s.n < 3 && <span className="gar-spiral-orbit__next" aria-hidden="true">Down to {s.n + 1}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section id="spiral-detail" className="gar-spiral-detail" aria-live="polite" aria-labelledby="spiral-detail-title">
+        <h3 id="spiral-detail-title">{spiral.title}</h3>
+        <p className="gar-spiral-detail__sub">{spiral.sub}</p>
+        <dl>
+          <div><dt>Mechanism</dt><dd>{spiral.driver}</dd></div>
+          <div><dt>Visible consequence</dt><dd>{spiral.consequence}</dd></div>
+          <div><dt>Resilience response</dt><dd>{spiral.breaker} <a href={`#area-${spiral.action}`}>See action area {spiral.action}</a></dd></div>
+        </dl>
+        <a className="gar-spiral-orbit__return" href="#spiral-node-1" onClick={(e) => { e.preventDefault(); choose(1, true); }}>
+          Return to spiral 1 to close the loop
+        </a>
+      </section>
+    </div>
   );
 }
 
@@ -60,6 +126,12 @@ export default function Dashboard() {
 
   return (
     <>
+      <span
+        hidden
+        dangerouslySetInnerHTML={{
+          __html: "<!-- IMPECCABLE THESIS: an evidence dashboard that makes systemic relationships operable, refusing a decorative report diagram. OWN-WORLD: warm paper, dark evidence rules, one red state signal, editorial serif headings, and restrained analytical controls. STORY: compare the evidence, select a linked system component, understand its mechanism, consequence and response, then move to an action area. FIRST VIEWPORT: a direct loss claim and iceberg ledger lead; chapter and atlas navigation stay available; the active chapter carries one working evidence view. FORM: a user-pinned analytical operating-system direction; no seed roll, because the interaction and visual world were explicitly settled. -->",
+        }}
+      />
       <section className="gar-hero" aria-labelledby="hero-h">
         <div className="wrap gar-hero__grid">
           <div>
@@ -200,24 +272,16 @@ export default function Dashboard() {
           <Head label="Chapter 6" title="Three spirals feed each other">
             Each loop pushes losses onto the next. The report&rsquo;s way out is a breaker for each, all pointing at integrated risk financing.
           </Head>
-          <div className="gar-cols" style={{ alignItems: "center", marginBottom: "2.5rem" }}>
-            <SeabornChart
-              file="three-spirals"
-              mobileFile="three-spirals-mobile"
-              className="gar-loop"
-              alt="Three spirals in a closed loop: the risk-creation addiction feeds the risk-transfer finance spiral, which feeds the response-repeat spiral, which feeds risk creation again"
-              values={[
-                "1. The risk-creation addiction: underinvestment in prevention and accumulation of new risk",
-                "2. The risk-transfer finance spiral: rising uninsurability, eroding trust, shrinking coverage",
-                "3. The response-repeat spiral: repeated humanitarian response leaves no time or capacity for prevention",
-              ]}
-            />
+          <div className="gar-spiral-intro">
+            <SpiralSystem />
             <div>
               <h3 className="sub" id="spirals-h">How the loops connect</h3>
               <p>{SPIRAL_NOTE}</p>
             </div>
           </div>
-          <div>
+          <details className="gar-spiral-register">
+            <summary>Read the full three-spiral register</summary>
+            <div>
             {SPIRALS.map((s) => (
               <article key={s.n} className="gar-spiral">
                 <span className="gar-spiral__n num" aria-hidden="true">{s.n}</span>
@@ -235,7 +299,8 @@ export default function Dashboard() {
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+          </details>
         </div>
       </section>
 

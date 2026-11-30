@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T20:32:00Z",
+  "title": "Design System: GAR 2025 Resilience Pays",
+  "extensions": {
+    "motion": [
+      {
+        "name": "state-ease",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Restrained state changes for controls and selected diagrams."
+      }
+    ],
+    "breakpoints": [
+      { "name": "layout", "value": "64rem" },
+      { "name": "mobile", "value": "40rem" },
+      { "name": "compact", "value": "30rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary chapter action.",
+      "html": "<button class=\"ds-primary\">See the true cost</button>",
+      "css": ".ds-primary{min-height:3rem;padding:.6rem 1.4rem;border:2px solid #c9362b;background:#c9362b;color:#fffdf8;font:600 1rem Inter,Arial,sans-serif;border-radius:0;cursor:pointer;transition:transform .18s cubic-bezier(.2,.7,.2,1)}.ds-primary:hover{background:#1c211f;border-color:#1c211f;transform:translateY(-1px)}.ds-primary:focus-visible{outline:3px solid #c9362b;outline-offset:3px}"
+    },
+    {
+      "name": "Spiral Selector",
+      "kind": "custom",
+      "refersTo": "spiral-selector",
+      "description": "Selectable report-system node with equal state treatment.",
+      "html": "<button class=\"ds-spiral\" aria-pressed=\"false\"><span>2</span><strong>The risk-transfer finance spiral</strong><small>Rising uninsurability, eroding trust, shrinking coverage</small></button>",
+      "css": ".ds-spiral{display:grid;gap:.4rem;width:12rem;min-height:9.5rem;padding:.9rem;border:1px solid #1c211f;border-radius:0;background:#f7f5ef;color:#1c211f;text-align:left;font-family:Inter,Arial,sans-serif;cursor:pointer}.ds-spiral>span{color:#c9362b;font-size:.875rem;font-weight:600}.ds-spiral strong{font:600 1.25rem/1.05 Newsreader,Georgia,serif}.ds-spiral small{color:#6c665d;font-size:.75rem;line-height:1.35}.ds-spiral:hover{transform:translateY(-2px);background:#eee9df}.ds-spiral[aria-pressed=true]{background:#c9362b;border-color:#c9362b;color:#fffdf8}.ds-spiral[aria-pressed=true] span,.ds-spiral[aria-pressed=true] small{color:#fffdf8}.ds-spiral:focus-visible{outline:3px solid #c9362b;outline-offset:3px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "description": "Atlas country search.",
+      "html": "<label class=\"ds-field\">Find a country<input type=\"search\" placeholder=\"Search 62 countries\"></label>",
+      "css": ".ds-field{display:grid;gap:.4rem;color:#6c665d;font:500 .875rem Inter,Arial,sans-serif}.ds-field input{min-height:2.75rem;padding:.55rem .75rem;border:1px solid #6c665d;border-radius:0;background:#fffdf8;color:#1c211f;font:inherit}.ds-field input:focus-visible{border-color:#c9362b;outline:3px solid #c9362b;outline-offset:2px}"
+    },
+    {
+      "name": "Chapter Navigation",
+      "kind": "nav",
+      "description": "Sticky evidence chapter rail.",
+      "html": "<nav class=\"ds-chapters\"><a href=\"#costs\">Costs</a><a href=\"#spirals\" aria-current=\"true\">Spirals</a><a href=\"#actions\">Action</a></nav>",
+      "css": ".ds-chapters{display:flex;gap:.25rem;border-bottom:2px solid #1c211f;background:#f7f5ef}.ds-chapters a{min-height:2.75rem;padding:.7rem .9rem;color:#6c665d;font:500 .875rem Inter,Arial,sans-serif;text-decoration:none;border-bottom:2px solid transparent}.ds-chapters a[aria-current=true]{color:#c9362b;border-bottom-color:#c9362b;font-weight:700}.ds-chapters a:focus-visible{outline:3px solid #c9362b;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Evidence System Map",
+    "overview": "The interface reads as an analytical policy workbench built from warm paper, dark evidence rules, and a single red state signal. Editorial serif headings give the report weight; Inter and mono numerals keep controls, prose, tables, and comparisons operational. Chapter views replace endless accumulation with one working evidence view at a time.",
+    "keyCharacteristics": [
+      "Evidence before decoration.",
+      "One connected system per chapter, with selection and explanation kept in view.",
+      "Flat surfaces divided by rules.",
+      "Red means state, warning, or causal emphasis.",
+      "Complete keyboard, touch, and screen-reader operation."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Red earns its place through state or report significance. It does not decorate empty surfaces.", "section": "colors" },
+      { "name": "The Working Type Rule", "body": "Display lettering carries meaning; controls, tables, and labels stay operational in the body face.", "section": "typography" },
+      { "name": "The Flat Evidence Rule", "body": "Diagram depth comes from topology and state, never from floating cards or ambient shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Preserve exact evidence, source language, and stated causal relationships.",
+      "Provide a textual or tabular alternative for every statistical visual.",
+      "Make selection state visible, keyboard reachable, and reflected in aria-pressed.",
+      "Keep an active chapter, map selection, or detail panel on screen as the next working state."
+    ],
+    "donts": [
+      "Do not turn evidence into decorative dashboard cards or unrelated graph motifs.",
+      "Do not add soft shadows, gradients, or glass to imply depth.",
+      "Do not use the accent on inactive material without a semantic state.",
+      "Do not duplicate long explanations beside their interactive replacement."
+    ]
+  }
+}

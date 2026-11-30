@@ -1,0 +1,165 @@
+---
+name: GAR 2025 Resilience Pays
+description: An evidence-first policy dashboard for understanding disaster-loss systems and choosing resilience action.
+colors:
+  evidence-paper: "#f7f5ef"
+  evidence-sheet: "#fffdf8"
+  evidence-wash: "#eee9df"
+  evidence-ink: "#1c211f"
+  evidence-muted: "#6c665d"
+  evidence-rule: "#d2cabd"
+  signal-red: "#c9362b"
+  signal-on-red: "#fffdf8"
+typography:
+  display:
+    fontFamily: "Newsreader, Georgia, serif"
+    fontSize: "clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem)"
+    fontWeight: 500
+    lineHeight: 0.98
+    letterSpacing: "-0.04em"
+  title:
+    fontFamily: "Newsreader, Georgia, serif"
+    fontSize: "clamp(2rem, 1.4rem + 2vw, 3rem)"
+    fontWeight: 500
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Inter, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  data:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+spacing:
+  tight: "0.5rem"
+  control: "0.75rem"
+  standard: "1rem"
+  group: "1.5rem"
+  section: "3rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.signal-red}"
+    textColor: "{colors.signal-on-red}"
+    padding: "0.6rem 1.4rem"
+    height: "3rem"
+  spiral-selector:
+    backgroundColor: "{colors.evidence-paper}"
+    textColor: "{colors.evidence-ink}"
+    padding: "0.9rem"
+  spiral-selector-active:
+    backgroundColor: "{colors.signal-red}"
+    textColor: "{colors.signal-on-red}"
+    padding: "0.9rem"
+---
+
+# Design System: GAR 2025 Resilience Pays
+
+## Overview
+
+**Creative North Star: "The Evidence System Map"**
+
+The interface reads as an analytical policy workbench built from warm paper, dark evidence rules, and a single red state signal. Editorial serif headings give the report weight; Inter and mono numerals keep controls, prose, tables, and comparisons operational.
+
+The chapter reader replaces endless accumulation with one working evidence view at a time. Relationships are diagrammed only where the report states them, and every consequential visual has a readable alternative. The system is dense where comparison requires it and spacious around chapter transitions.
+
+**Key Characteristics:**
+- Evidence before decoration.
+- One connected system per chapter, with selection and explanation kept in view.
+- Flat surfaces divided by rules; no ornamental cards or decorative shadows.
+- Red means current action, selected state, warning, or causal emphasis—not atmosphere.
+- Chapter content remains keyboard, touch, and screen-reader operable.
+
+## Colors
+
+Use a restrained warm-neutral palette with one signal red. Full-red fields are reserved for primary actions and selected states.
+
+### Primary
+
+- **Signal Red** (`{colors.signal-red}`): current navigation, selected system nodes, primary actions, and the most important warning marks.
+
+### Neutral
+
+- **Evidence Paper** (`{colors.evidence-paper}`): the main reading field.
+- **Evidence Sheet** (`{colors.evidence-sheet}`): diagrams, tables, controls, and inline detail panels.
+- **Evidence Wash** (`{colors.evidence-wash}`): hover, grouped, and selected-but-secondary surfaces.
+- **Evidence Ink** (`{colors.evidence-ink}`): headings, body text, rules, and structural diagram lines.
+- **Evidence Muted** (`{colors.evidence-muted}`): supporting prose and inactive metadata.
+- **Evidence Rule** (`{colors.evidence-rule}`): dividers and table/grid structure.
+
+**The One Signal Rule.** Red earns its place through state or report significance. It does not decorate empty surfaces.
+
+## Typography
+
+**Display Font:** Newsreader with Georgia fallback  
+**Body Font:** Inter with Helvetica Neue/Arial fallback  
+**Data Font:** IBM Plex Mono with system monospace fallback
+
+Newsreader carries report-scale headlines and system-node titles. Inter carries navigation, controls, copy, tables, and explanatory UI. Mono is limited to measurements, ordering, and aligned numeric values.
+
+### Hierarchy
+
+- **Display** (500, fluid 2.5–4.75rem, 0.98 line-height): opening claim and page-level atlas statement.
+- **Title** (500, fluid 2–3rem, 1.08): chapter and major evidence-section headings.
+- **Body** (400, 1.0625rem, 1.55): explanatory prose, capped by a readable measure.
+- **Data** (400–600, 0.875rem): values, rankings, ordered nodes, and numeric alignment.
+
+**The Working Type Rule.** Display lettering carries meaning; controls, tables, and labels stay operational in the body face.
+
+## Layout
+
+The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem.
+
+The Chapter 6 operating system uses a seven/five evidence-to-detail split. At 40rem, its orbital nodes become three equal stacked controls, followed by the live detail and return link. Long tables scroll inside their own bounded region; the page itself does not overflow.
+
+Spacing follows a 0.5rem base rhythm, with larger separation at chapter boundaries and tighter grouping around controls and captions.
+
+## Elevation & Depth
+
+The system is flat by default. Borders, tonal layers, selected color, and position communicate hierarchy. Shadows are not part of the established language.
+
+**The Flat Evidence Rule.** Diagram depth comes from topology and state, never from floating cards or ambient shadow.
+
+## Shapes
+
+Forms are square-edged or near-square. Charts, detail panels, selectors, inputs, and navigation use 0–2px borders without rounded-card treatment. The Chapter 6 nodes are equally sized rectangular evidence stops, not decorative tiles.
+
+## Components
+
+### Buttons
+
+Primary actions use Signal Red with Evidence Sheet text, a 3rem minimum height, and restrained 150–180ms transform feedback. Focus is an immediate 3px red outline.
+
+### Navigation
+
+The sticky mast uses a compact brand block, route navigation, and a horizontally scrollable chapter rail. Active state is red-backed at route level and red-underlined or red-text within the chapter rail.
+
+### Inputs
+
+The atlas search field uses an Evidence Sheet fill, dark 1px border, no radius, and a red focus ring. Labels remain in Inter.
+
+### Chapter 6 System Selector
+
+Three equal buttons represent the report's three spirals. Selected state is red-backed; hover lifts at most 2px. Buttons support Tab, click, touch, and arrow-key movement. Selection updates one persistent detail region containing Mechanism, Visible consequence, and Resilience response.
+
+The desktop topology is an orbital closed loop: 1 → 2 → 3 → 1. At 40rem it becomes three stacked equal controls with connecting step labels and a return-to-1 control after the detail.
+
+### Tables and Registers
+
+Tables use ruled rows, pinned identity where needed, restrained hover, and explicit data labels. Long supporting registers can collapse into native disclosures when the primary interaction already communicates the system.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** preserve exact evidence, source language, and stated causal relationships.
+- **Do** provide a textual or tabular alternative for every statistical visual.
+- **Do** make selection state visible, keyboard reachable, and reflected in `aria-pressed`.
+- **Do** keep an active chapter, map selection, or detail panel on screen as the next working state.
+
+### Don't:
+- **Don't** turn evidence into decorative dashboard cards or unrelated graph motifs.
+- **Don't** add soft shadows, gradients, or glass to imply depth.
+- **Don't** use the accent on inactive material without a semantic state.
+- **Don't** duplicate the same long explanation in equal visual weight beside its interactive replacement.

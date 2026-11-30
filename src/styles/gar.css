@@ -200,7 +200,38 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-scale__m--cmp { border-left-style: dashed; height: 6.4rem; }
 
 /* ---------- spirals ---------- */
-.gar-loop { max-width: 34rem; margin-inline: auto; }
+.gar-spiral-intro { margin-bottom: 3rem; }
+.gar-spiral-system { display: grid; grid-template-columns: minmax(0, 7fr) minmax(18rem, 5fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: stretch; }
+.gar-spiral-orbit { position: relative; min-height: 31rem; background: var(--gar-sheet); border: 1px solid var(--gar-rule); }
+.gar-spiral-orbit > svg { position: absolute; inset: 2rem; width: calc(100% - 4rem); height: calc(100% - 4rem); overflow: visible; }
+.gar-spiral-orbit > svg path { fill: none; stroke: var(--gar-ink); stroke-width: 2; marker-end: url(#spiral-arrow); }
+.gar-spiral-orbit > svg marker path { fill: var(--gar-ink); stroke: none; }
+.gar-spiral-orbit__nodes { position: absolute; inset: 0; }
+.gar-spiral-orbit__step { position: absolute; width: min(13rem, 38%); }
+.gar-spiral-orbit__step--1 { left: 50%; top: 1.25rem; transform: translateX(-50%); }
+.gar-spiral-orbit__step--2 { left: 1.25rem; bottom: 1.25rem; }
+.gar-spiral-orbit__step--3 { right: 1.25rem; bottom: 1.25rem; }
+.gar-spiral-orbit__node { display: grid; gap: 0.4rem; width: 100%; min-height: 9.5rem; padding: 0.9rem; border: 1px solid var(--gar-ink); border-radius: 0; background: var(--gar-paper); text-align: left; cursor: pointer; transition: transform 0.18s ease-out, opacity 0.18s ease-out; }
+.gar-spiral-orbit__node:hover { transform: translateY(-2px); background: var(--gar-wash); }
+.gar-spiral-orbit__node[aria-pressed="true"] { background: var(--gar-accent); border-color: var(--gar-accent); color: var(--gar-accent-ink); }
+.gar-spiral-orbit__node:focus-visible { outline: 3px solid var(--gar-accent); outline-offset: 3px; }
+.gar-spiral-orbit__node strong { font-family: var(--gar-font-head); font-size: var(--gar-step-1); font-weight: 600; line-height: 1.05; }
+.gar-spiral-orbit__node > span:last-child { color: var(--gar-muted); font-size: 0.75rem; line-height: 1.35; }
+.gar-spiral-orbit__node[aria-pressed="true"] > span:last-child { color: var(--gar-accent-ink); }
+.gar-spiral-orbit__number { color: var(--gar-accent); font-size: var(--gar-step--1); font-weight: 600; }
+.gar-spiral-orbit__node[aria-pressed="true"] .gar-spiral-orbit__number { color: var(--gar-accent-ink); }
+.gar-spiral-orbit__next, .gar-spiral-detail .gar-spiral-orbit__return { display: none; }
+.gar-spiral-detail { display: flex; flex-direction: column; padding: 1.25rem; border-top: 3px solid var(--gar-accent); background: var(--gar-sheet); }
+.gar-spiral-detail h3 { font-size: var(--gar-step-3); font-weight: 500; line-height: 1.05; }
+.gar-spiral-detail__sub { margin-top: 0.45rem; color: var(--gar-muted); font-size: var(--gar-step--1); }
+.gar-spiral-detail dl { margin: 1.25rem 0 0; }
+.gar-spiral-detail dl > div { padding-block: 0.9rem; border-top: 1px solid var(--gar-rule); }
+.gar-spiral-detail dt { margin-bottom: 0.35rem; color: var(--gar-accent); font-family: var(--gar-font-body); font-size: 0.75rem; font-weight: 600; }
+.gar-spiral-detail dd { margin: 0; font-size: var(--gar-step--1); line-height: 1.5; }
+.gar-spiral-detail a { display: inline; font-weight: 600; }
+.gar-spiral-register { margin-top: 2rem; border-top: 2px solid var(--gar-ink); }
+.gar-spiral-register > summary { min-height: 3rem; padding: 0.65rem 0; cursor: pointer; font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 600; }
+.gar-spiral-register > summary:focus-visible { outline: 3px solid var(--gar-accent); outline-offset: 3px; }
 .gar-spiral { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 2rem; padding-block: 1.5rem; border-top: 2px solid var(--gar-ink); }
 .gar-spiral + .gar-spiral { margin-top: 0; }
 .gar-spiral__n { font-family: var(--gar-font-head); font-size: var(--gar-step-3); font-weight: 700; color: var(--gar-accent); line-height: 1; }
@@ -423,6 +454,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-rank ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gar-rank li:nth-child(n+4) { border-top: 1px solid var(--gar-rule); }
   .gar-flow figcaption { grid-template-columns: minmax(0, 1fr); }
+  .gar-spiral-system { grid-template-columns: minmax(0, 1fr); }
   .gar-flow__canvas svg { min-width: 46rem; }
 }
 @media (max-width: 40rem) {
@@ -442,6 +474,16 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-rank li button { min-height: auto; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; }
   .gar-rank li b { align-self: center; }
   .gar-country { margin-top: 0; }
+  .gar-spiral-orbit { min-height: 0; background: transparent; border: 0; }
+  .gar-spiral-orbit > svg { display: none; }
+  .gar-spiral-orbit__nodes { position: static; display: grid; gap: 0; }
+  .gar-spiral-orbit__step { position: static; width: 100%; transform: none; }
+  .gar-spiral-orbit__node { min-height: 0; padding: 1rem; }
+  .gar-spiral-orbit__node strong { font-size: var(--gar-step-1); }
+  .gar-spiral-orbit__next { position: relative; display: grid; place-items: center; min-height: 2.75rem; color: var(--gar-muted); font-size: 0.75rem; }
+  .gar-spiral-orbit__next::after { content: ""; position: absolute; top: 1.85rem; left: 50%; width: 1px; height: 0.75rem; background: var(--gar-ink); }
+  .gar-spiral-detail .gar-spiral-orbit__return { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.75rem; justify-content: center; border: 1px solid var(--gar-ink); color: var(--gar-ink); font-family: var(--gar-font-body); font-size: var(--gar-step--1); font-weight: 600; text-decoration: none; }
+  .gar-spiral-detail { padding: 1rem; }
   .gar-stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .gar-stack, .gar-stack tbody, .gar-stack tr, .gar-stack th, .gar-stack td { display: block; }
   .gar-stack tr { display: grid; grid-template-columns: auto auto 1fr; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gar-rule); }
