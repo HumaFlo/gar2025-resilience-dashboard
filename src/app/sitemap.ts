@@ -10,5 +10,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${siteUrl}/`,
       priority: 1,
     },
+    {
+      url: `${siteUrl}/atlas/`,
+      priority: 0.8,
+    },
   ];
 }

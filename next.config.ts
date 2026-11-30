@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   output: isGitHubPagesBuild ? "export" : "standalone",
   basePath: githubPagesBasePath,
   ...(isGitHubPagesBuild ? { trailingSlash: true, images: { unoptimized: true } } : {}),
+  env: { NEXT_PUBLIC_BASE_PATH: githubPagesBasePath },
   devIndicators: false,
   /* config options here */
   typescript: {
