@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 
 OUT = Path("public/charts")
@@ -95,6 +96,76 @@ horizontal(
     3100,
     accent_index=(0,),
 )
+
+fig, ax = plt.subplots(figsize=(7.2, 5.1))
+ax.set_xlim(0, 10)
+ax.set_ylim(0, 7)
+ax.axis("off")
+
+nodes = {
+    1: (3.45, 5.25, "1", "The risk-creation\naddiction"),
+    2: (0.45, 0.65, "2", "The risk-transfer\nfinance spiral"),
+    3: (6.45, 0.65, "3", "The response-repeat\nspiral"),
+}
+
+for start, end, rad in [
+    ((3.55, 5.35), (2.05, 1.75), -0.12),
+    ((2.45, 1.0), (6.35, 1.0), 0.0),
+    ((7.45, 1.75), (6.05, 5.35), -0.12),
+]:
+    ax.add_patch(
+        FancyArrowPatch(
+            start,
+            end,
+            connectionstyle=f"arc3,rad={rad}",
+            arrowstyle="-|>",
+            mutation_scale=18,
+            linewidth=1.6,
+            color=INK,
+        )
+    )
+
+for x, y, number, label in nodes.values():
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            3.1,
+            1.15,
+            boxstyle="round,pad=0.03,rounding_size=0.05",
+            facecolor=PAPER,
+            edgecolor=INK,
+            linewidth=1.4,
+        )
+    )
+    ax.text(x + 0.22, y + 0.83, number, color=ACCENT, fontsize=13, fontweight="bold", va="center")
+    ax.text(x + 0.22, y + 0.43, label, color=INK, fontsize=11, fontweight="bold", va="center", ha="left", linespacing=1.12)
+
+fig.tight_layout(pad=0.4)
+fig.savefig(OUT / "three-spirals.svg", format="svg", facecolor=PAPER, metadata={"Date": None})
+plt.close(fig)
+
+fig, ax = plt.subplots(figsize=(4.2, 6.8))
+ax.set_xlim(0, 8)
+ax.set_ylim(0, 12)
+ax.axis("off")
+mobile_nodes = {
+    1: (0.6, 9.5, "1", "The risk-creation\naddiction"),
+    2: (0.6, 5.4, "2", "The risk-transfer\nfinance spiral"),
+    3: (0.6, 1.3, "3", "The response-repeat\nspiral"),
+}
+for start, end, rad in [
+    ((4.0, 9.4), (4.0, 6.65), 0.0),
+    ((4.0, 5.3), (4.0, 2.55), 0.0),
+    ((7.1, 1.8), (7.1, 10.1), 0.42),
+]:
+    ax.add_patch(FancyArrowPatch(start, end, connectionstyle=f"arc3,rad={rad}", arrowstyle="-|>", mutation_scale=18, linewidth=1.7, color=INK))
+for x, y, number, label in mobile_nodes.values():
+    ax.add_patch(FancyBboxPatch((x, y), 6.45, 1.25, boxstyle="round,pad=0.03,rounding_size=0.05", facecolor=PAPER, edgecolor=INK, linewidth=1.5))
+    ax.text(x + 0.35, y + 0.91, number, color=ACCENT, fontsize=14, fontweight="bold", va="center")
+    ax.text(x + 0.35, y + 0.48, label, color=INK, fontsize=12, fontweight="bold", va="center", ha="left", linespacing=1.16)
+fig.tight_layout(pad=0.5)
+fig.savefig(OUT / "three-spirals-mobile.svg", format="svg", facecolor=PAPER, metadata={"Date": None})
+plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(7, 2.8))
 df = pd.DataFrame({"group": ["LDCs", "LLDCs", "SIDS"], "mortality": [1.97, 2.43, 1.60]})

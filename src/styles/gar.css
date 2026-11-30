@@ -200,12 +200,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-scale__m--cmp { border-left-style: dashed; height: 6.4rem; }
 
 /* ---------- spirals ---------- */
-.gar-loop { width: 100%; max-width: 26rem; height: auto; display: block; margin-inline: auto; }
-.gar-loop text { font-family: var(--gar-font-head); font-size: 13px; fill: var(--gar-ink); }
-.gar-loop .n { font-weight: 700; font-size: 20px; fill: var(--gar-accent); }
-.gar-loop .arc { fill: none; stroke: var(--gar-ink); stroke-width: 2; }
-.gar-loop .head { fill: var(--gar-ink); }
-.gar-loop .node { fill: var(--gar-sheet); stroke: var(--gar-ink); stroke-width: 2; }
+.gar-loop { max-width: 34rem; margin-inline: auto; }
 .gar-spiral { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 2rem; padding-block: 1.5rem; border-top: 2px solid var(--gar-ink); }
 .gar-spiral + .gar-spiral { margin-top: 0; }
 .gar-spiral__n { font-family: var(--gar-font-head); font-size: var(--gar-step-3); font-weight: 700; color: var(--gar-accent); line-height: 1; }

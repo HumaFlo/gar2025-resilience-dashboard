@@ -24,10 +24,13 @@ function Head({ label, title, children }: { label: string; title: string; childr
   );
 }
 
-function SeabornChart({ file, alt, values }: { file: string; alt: string; values: readonly string[] }) {
+function SeabornChart({ file, mobileFile, alt, values, className = "" }: { file: string; mobileFile?: string; alt: string; values: readonly string[]; className?: string }) {
   return (
-    <figure className="gar-seaborn">
-      <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
+    <figure className={`gar-seaborn ${className}`.trim()}>
+      <picture>
+        {mobileFile && <source media="(max-width: 40rem)" srcSet={`${BASE}/charts/${mobileFile}.svg`} />}
+        <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
+      </picture>
       <figcaption className="sr">{alt}. {values.join(". ")}.</figcaption>
     </figure>
   );
@@ -198,25 +201,17 @@ export default function Dashboard() {
             Each loop pushes losses onto the next. The report&rsquo;s way out is a breaker for each, all pointing at integrated risk financing.
           </Head>
           <div className="gar-cols" style={{ alignItems: "center", marginBottom: "2.5rem" }}>
-            <svg className="gar-loop" viewBox="0 0 400 340" role="img" aria-labelledby="loop-t">
-              <title id="loop-t">Three spirals in a loop: risk creation leads to risk transfer failure, which leads to repeated response, which feeds risk creation again.</title>
-              <defs>
-                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path className="head" d="M0 0L10 5L0 10z" />
-                </marker>
-              </defs>
-              <path className="arc" d="M150 86 L92 266" markerEnd="url(#arr)" />
-              <path className="arc" d="M168 300 L230 300" markerEnd="url(#arr)" />
-              <path className="arc" d="M310 266 L250 88" markerEnd="url(#arr)" />
-              <g>
-                <rect className="node" x="115" y="20" width="170" height="64" />
-                <text className="n" x="130" y="48">1</text><text x="130" y="68">Risk creation</text>
-                <rect className="node" x="10" y="268" width="158" height="64" />
-                <text className="n" x="24" y="296">2</text><text x="24" y="316">Risk transfer</text>
-                <rect className="node" x="232" y="268" width="158" height="64" />
-                <text className="n" x="246" y="296">3</text><text x="246" y="316">Response repeat</text>
-              </g>
-            </svg>
+            <SeabornChart
+              file="three-spirals"
+              mobileFile="three-spirals-mobile"
+              className="gar-loop"
+              alt="Three spirals in a closed loop: the risk-creation addiction feeds the risk-transfer finance spiral, which feeds the response-repeat spiral, which feeds risk creation again"
+              values={[
+                "1. The risk-creation addiction: underinvestment in prevention and accumulation of new risk",
+                "2. The risk-transfer finance spiral: rising uninsurability, eroding trust, shrinking coverage",
+                "3. The response-repeat spiral: repeated humanitarian response leaves no time or capacity for prevention",
+              ]}
+            />
             <div>
               <h3 className="sub" id="spirals-h">How the loops connect</h3>
               <p>{SPIRAL_NOTE}</p>
