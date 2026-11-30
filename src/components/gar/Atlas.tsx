@@ -155,7 +155,7 @@ export default function Atlas() {
               center: [0, 0, 0],
               alpha: 45,
               beta: 0,
-              distance: 110,
+              distance: window.innerWidth < 640 ? 190 : 110,
               panMouseButton: "left",
               rotateMouseButton: "right",
               autoRotate: false,
@@ -229,7 +229,7 @@ export default function Atlas() {
   }, [rotating, reduced, status]);
 
   const resetView = () => {
-    chart.current?.setOption({ geo3D: { viewControl: { alpha: 45, beta: 0, distance: 110 } } });
+    chart.current?.setOption({ geo3D: { viewControl: { alpha: 45, beta: 0, distance: window.innerWidth < 640 ? 190 : 110 } } });
   };
 
   const sortBy = (key: SortKey) =>

@@ -158,7 +158,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="gar-tablewrap" style={{ marginTop: "2.5rem" }}>
-            <table>
+            <table className="gar-stack">
               <caption className="sr">The five costliest hazards: share of losses, direction and what the report notes</caption>
               <thead>
                 <tr><th scope="col">Hazard</th><th scope="col" className="r">Share</th><th scope="col">Direction</th><th scope="col">What the report notes</th></tr>

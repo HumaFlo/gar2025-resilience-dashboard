@@ -31,7 +31,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="gar-foot__legal">
-          <p>Not an official UNDRR product. Figures are reproduced from the report and may be revised there.</p>
+          <p>Figures are reproduced from the GAR 2025 report; the report is the authoritative source.</p>
           <Views />
         </div>
       </div>
