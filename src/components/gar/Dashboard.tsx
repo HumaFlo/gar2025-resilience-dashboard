@@ -278,7 +278,7 @@ export default function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <p className="note">The magenta line is the global average, {GLOBAL_MORTALITY} per 100k. LDCs are least developed countries, LLDCs landlocked developing countries, SIDS small island developing states.</p>
+              <p className="note">The red line is the global average, {GLOBAL_MORTALITY} per 100k. LDCs are least developed countries, LLDCs landlocked developing countries, SIDS small island developing states.</p>
             </div>
             <div>
               <h3 className="sub">Early-warning coverage, 2023</h3>
@@ -293,7 +293,7 @@ export default function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <p className="note">Share of countries with multi-hazard early warning systems. Bars start at zero out of 100%; magenta marks groups below half.</p>
+              <p className="note">Share of countries with multi-hazard early warning systems. Bars start at zero out of 100%; red marks groups below half.</p>
             </div>
           </div>
         </div>
@@ -342,7 +342,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="money" aria-labelledby="money-h">
+      <section className="gar-sec" id="money" aria-label="One cent in every hundred">
         <div className="wrap">
           <Head label="Chapter 6" title="One cent in every hundred">
             Benefit-cost ratios of 2:1 to 10:1 and higher are on the table, yet the financial system still funds cleanup, not preparation.
@@ -352,7 +352,7 @@ export default function Dashboard() {
               <div className="gar-grid100" role="img" aria-label="A grid of one hundred squares. One is highlighted: the 1% of development aid tagged as disaster risk reduction.">
                 {Array.from({ length: 100 }, (_, i) => <i key={i} className={i === 0 ? "on" : undefined} />)}
               </div>
-              <p className="note" id="money-h">Each square is 1% of development aid (ODA). The magenta one is tagged as disaster risk reduction. The other ninety-nine go elsewhere.</p>
+              <p className="note">Each square is 1% of development aid (ODA). The red one is tagged as disaster risk reduction. The other ninety-nine go elsewhere.</p>
             </div>
             <dl>
               <dt>Development aid tagged as DRR</dt>

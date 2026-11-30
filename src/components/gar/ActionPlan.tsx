@@ -52,6 +52,24 @@ export default function ActionPlan() {
 
   return (
     <>
+      <figure className="gar-flow">
+        <figcaption>
+          <div>
+            <h3>How the action areas connect</h3>
+          </div>
+          <p>The report’s six areas form one operating system, not six separate projects. Select a node to trace its actions, lead actors and dependencies.</p>
+        </figcaption>
+        <ol>
+          <li><a href="#area-1" onClick={(e) => { e.preventDefault(); goTo(1); }}><span className="n">01</span><strong>Understand risk</strong><span>Connect hazard, exposure and vulnerability into usable local information.</span><small>Action area 1</small></a></li>
+          <li className="gar-flow__link" aria-hidden="true" />
+          <li><a href="#area-2" onClick={(e) => { e.preventDefault(); goTo(2); }}><span className="n">02</span><strong>Change public rules</strong><span>Tag spending, set standards and stop financing new risk.</span><small>Action area 2</small></a></li>
+          <li className="gar-flow__link" aria-hidden="true" />
+          <li><a href="#area-3" onClick={(e) => { e.preventDefault(); goTo(3); }}><span className="n">03 / 05</span><strong>Share residual risk</strong><span>Use insurance, anticipatory action and social protection where prevention cannot remove exposure.</span><small>Action areas 3 and 5</small></a></li>
+          <li className="gar-flow__link" aria-hidden="true" />
+          <li><a href="#area-6" onClick={(e) => { e.preventDefault(); goTo(6); }}><span className="n">04 / 06</span><strong>Move capital</strong><span>Co-finance resilient investment and embed protection in international finance.</span><small>Action areas 4 and 6</small></a></li>
+        </ol>
+      </figure>
+
       <h3 className="sub" style={{ fontSize: "var(--gar-step-2)" }}>Playbooks by role</h3>
       <p className="note" style={{ marginBottom: "1rem" }}>Choose who you are. Each playbook names the first moves and the action areas that back them.</p>
       <div className="gar-roles" role="tablist" aria-label="Playbook role">
@@ -87,8 +105,8 @@ export default function ActionPlan() {
           <div className="gar-chips">
             <span className="label">Backed by action areas</span>
             {pb.areas.map((n) => (
-              <button key={n} type="button" className="gar-chip" onClick={() => goTo(n)}>
-                {n}. {ACTION_AREAS[n - 1].title}
+              <button key={n} type="button" className="gar-chip" aria-label={`${n}. ${ACTION_AREAS[n - 1].title}`} onClick={() => goTo(n)}>
+                {n}. {({ 2: "Stop creating risk", 3: "Risk transfer and insurance", 6: "International finance" } as Record<number, string>)[n] ?? ACTION_AREAS[n - 1].title}
               </button>
             ))}
           </div>

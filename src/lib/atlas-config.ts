@@ -49,11 +49,11 @@ export const INVERTED: ReadonlySet<AtlasMetricId> = new Set(["mhews"]);
 export const SQRT_SCALED: ReadonlySet<AtlasMetricId> = new Set(["directLosses", "affected"]);
 
 /** Hex because the canvas renderer cannot parse oklch. Light to deep magenta. */
-export const RAMP = ["#efd6e1", "#e0b8cb", "#cf93b0", "#b9608f", "#a02b73", "#850051"] as const;
-export const MAP_LAND = "#c4cbd2";
-export const MAP_BORDER = "#8f979d";
-export const MAP_INK = "#060e15";
-export const MAP_SHEET = "#e5eaef";
+export const RAMP = ["#eee0d8", "#e2b9aa", "#d28a72", "#b9583f", "#962f1f", "#6e1b13"] as const;
+export const MAP_LAND = "#e7e0d4";
+export const MAP_BORDER = "#bdb4a7";
+export const MAP_INK = "#1a1a17";
+export const MAP_SHEET = "#fffdf8";
 
 export const GEO_ALIAS: Record<string, string> = {
   "United States of America": "United States",
