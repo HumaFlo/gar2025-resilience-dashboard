@@ -151,6 +151,8 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-cols--7-5 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .gar h3.sub { font-size: var(--gar-step-1); letter-spacing: -0.015em; margin-bottom: 0.75rem; }
 .gar .note { font-size: var(--gar-step--1); color: var(--gar-muted); margin-top: 0.75rem; max-width: 40rem; }
+.gar-seaborn { margin: 0; width: 100%; min-width: 0; }
+.gar-seaborn img { display: block; width: 100%; height: auto; }
 
 /* ---------- tables ---------- */
 .gar-tablewrap { overflow-x: auto; max-width: 100%; }
