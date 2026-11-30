@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
-  BCR, BIG_FIVE, DECADES, GLOBAL_MORTALITY, ICEBERG, INCOME_2050, KPIS, MHEWS, SCALE, SENDAI_TARGETS,
+  BCR, BIG_FIVE, DECADES, GLOBAL_MORTALITY, ICEBERG, INCOME_2050, KPIS, MHEWS, SCALE, SECTIONS, SENDAI_TARGETS,
   SPIRALS, SPIRAL_NOTE, TRENDS, VULNERABLE,
 } from "@/lib/gar-content";
 import ActionPlan from "./ActionPlan";
@@ -22,6 +25,27 @@ function Head({ label, title, children }: { label: string; title: string; childr
 }
 
 export default function Dashboard() {
+  const [chapter, setChapter] = useState<string>("costs");
+  const [chapterReady, setChapterReady] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const id = window.location.hash.replace("#", "");
+      const next = SECTIONS.some((s) => s.id === id) ? id : "costs";
+      setChapter(next);
+      setChapterReady(true);
+      if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+    };
+    queueMicrotask(sync);
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const visible = (id: string) => chapterReady && chapter !== id;
+  const current = SECTIONS.findIndex((s) => s.id === chapter);
+  const previous = current > 0 ? SECTIONS[current - 1] : null;
+  const next = current < SECTIONS.length - 1 ? SECTIONS[current + 1] : null;
+
   return (
     <>
       <section className="gar-hero" aria-labelledby="hero-h">
@@ -73,7 +97,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="costs" aria-labelledby="costs-h">
+      <section className="gar-sec" id="costs" aria-labelledby="costs-h" hidden={visible("costs")}>
         <div className="wrap">
           <Head label="The visible tip" title="What ledgers miss is eleven times what they record">
             The $2.1T below the waterline is health, livelihoods, nature, displacement and broken supply chains. None of it reaches an official loss ledger.
@@ -119,7 +143,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="hazards" aria-labelledby="hazards-h">
+      <section className="gar-sec" id="hazards" aria-labelledby="hazards-h" hidden={visible("hazards")}>
         <div className="wrap">
           <Head label="Chapter 4" title="Five hazards drive 95% of losses">
             Costs per decade have roughly tripled. Storms, floods and earthquakes carry most of the bill; heat is the smallest line and the fastest to grow.
@@ -178,7 +202,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="spirals" aria-labelledby="spirals-h">
+      <section className="gar-sec" id="spirals" aria-labelledby="spirals-h" hidden={visible("spirals")}>
         <div className="wrap">
           <Head label="Chapter 6" title="Three spirals feed each other">
             Each loop pushes losses onto the next. The report&rsquo;s way out is a breaker for each, all pointing at integrated risk financing.
@@ -230,7 +254,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="gap" aria-labelledby="gap-h">
+      <section className="gar-sec" id="gap" aria-labelledby="gap-h" hidden={visible("gap")}>
         <div className="wrap">
           <Head label="Chapter 1" title="Deaths are falling; everything else is not">
             Of seven Sendai targets, two are on track. The people reached by disaster keep rising, and the poorest groups carry the most.
@@ -299,7 +323,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="economics" aria-labelledby="eco-h">
+      <section className="gar-sec" id="economics" aria-labelledby="eco-h" hidden={visible("economics")}>
         <div className="wrap">
           <Head label="Chapters 5 and 6" title="Doing nothing costs a fifth of income">
             Global income falls 19% by 2050 under current trends, and every dollar spent on resilience returns two to ten.
@@ -342,7 +366,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="money" aria-label="One cent in every hundred">
+      <section className="gar-sec" id="money" aria-label="One cent in every hundred" hidden={visible("money")}>
         <div className="wrap">
           <Head label="Chapter 6" title="One cent in every hundred">
             Benefit-cost ratios of 2:1 to 10:1 and higher are on the table, yet the financial system still funds cleanup, not preparation.
@@ -370,7 +394,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="actions" aria-labelledby="actions-h">
+      <section className="gar-sec" id="actions" aria-labelledby="actions-h" hidden={visible("actions")}>
         <div className="wrap">
           <Head label="Chapter 7" title="Six ways to break the cycle">
             The report closes with six strategic action areas. Pick a role for its first moves, or open any area for its actions and lead actors.
@@ -379,6 +403,18 @@ export default function Dashboard() {
           <ActionPlan />
         </div>
       </section>
+
+      <nav className="gar-chapter-page" aria-label="Chapter pagination">
+        <div className="wrap">
+          <div>
+            {previous ? <a href={`#${previous.id}`}><span>Previous chapter</span>{previous.label}</a> : <span className="gar-chapter-page__start">Start of report</span>}
+          </div>
+          <span className="num">{String(current + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")}</span>
+          <div>
+            {next ? <a href={`#${next.id}`}><span>Next chapter</span>{next.label}</a> : <span className="gar-chapter-page__end">Action summary</span>}
+          </div>
+        </div>
+      </nav>
     </>
   );
 }

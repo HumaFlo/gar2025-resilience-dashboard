@@ -59,15 +59,42 @@ export default function ActionPlan() {
           </div>
           <p>The report’s six areas form one operating system, not six separate projects. Select a node to trace its actions, lead actors and dependencies.</p>
         </figcaption>
-        <ol>
-          <li><a href="#area-1" onClick={(e) => { e.preventDefault(); goTo(1); }}><span className="n">01</span><strong>Understand risk</strong><span>Connect hazard, exposure and vulnerability into usable local information.</span><small>Action area 1</small></a></li>
-          <li className="gar-flow__link" aria-hidden="true" />
-          <li><a href="#area-2" onClick={(e) => { e.preventDefault(); goTo(2); }}><span className="n">02</span><strong>Change public rules</strong><span>Tag spending, set standards and stop financing new risk.</span><small>Action area 2</small></a></li>
-          <li className="gar-flow__link" aria-hidden="true" />
-          <li><a href="#area-3" onClick={(e) => { e.preventDefault(); goTo(3); }}><span className="n">03 / 05</span><strong>Share residual risk</strong><span>Use insurance, anticipatory action and social protection where prevention cannot remove exposure.</span><small>Action areas 3 and 5</small></a></li>
-          <li className="gar-flow__link" aria-hidden="true" />
-          <li><a href="#area-6" onClick={(e) => { e.preventDefault(); goTo(6); }}><span className="n">04 / 06</span><strong>Move capital</strong><span>Co-finance resilient investment and embed protection in international finance.</span><small>Action areas 4 and 6</small></a></li>
-        </ol>
+        <div className="gar-flow__canvas" tabIndex={0} role="region" aria-label="Interactive chapter six action-system map, horizontally scrollable on narrow screens">
+          <svg viewBox="0 0 1040 430" role="img" aria-labelledby="flow-map-title flow-map-desc">
+            <title id="flow-map-title">Six action areas in one operating system</title>
+            <desc id="flow-map-desc">Risk information informs public rules. Public rules connect to risk transfer, private investment, and anticipatory action. Those mechanisms feed international financial mechanisms.</desc>
+            <defs>
+              <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" />
+              </marker>
+            </defs>
+            <text className="gar-flow__lane" x="45" y="24">Evidence</text>
+            <text className="gar-flow__lane" x="290" y="24">Public rules</text>
+            <text className="gar-flow__lane" x="580" y="24">Mechanisms</text>
+            <text className="gar-flow__lane" x="840" y="24">Scale</text>
+            <path className="gar-flow__edge" d="M230 215 H280" />
+            <path className="gar-flow__edge" d="M480 215 H530 V88 H560" />
+            <path className="gar-flow__edge" d="M480 215 H560" />
+            <path className="gar-flow__edge" d="M480 215 H530 V342 H560" />
+            <path className="gar-flow__edge" d="M760 88 H790 V215 H820" />
+            <path className="gar-flow__edge" d="M760 215 H820" />
+            <path className="gar-flow__edge" d="M760 342 H790 V215 H820" />
+            {[
+              { n: 1, x: 30, y: 165, title: "Democratize", line2: "risk understanding" },
+              { n: 2, x: 280, y: 165, title: "Break the", line2: "risk-creation cycle" },
+              { n: 3, x: 560, y: 38, title: "Innovate risk transfer", line2: "and insurance" },
+              { n: 4, x: 560, y: 165, title: "Make the", line2: "business case" },
+              { n: 5, x: 560, y: 292, title: "Anticipate shocks;", line2: "reduce need" },
+              { n: 6, x: 820, y: 165, title: "Leverage international", line2: "financial mechanisms" },
+            ].map((node) => (
+              <a key={node.n} href={`#area-${node.n}`} onClick={(e) => { e.preventDefault(); goTo(node.n); }} aria-label={`${node.n}. ${ACTION_AREAS[node.n - 1].title}`}>
+                <rect className="gar-flow__node" x={node.x} y={node.y} width="200" height="100" />
+                <text className="gar-flow__n" x={node.x + 14} y={node.y + 23}>{String(node.n).padStart(2, "0")}</text>
+                <text className="gar-flow__title" x={node.x + 14} y={node.y + 55}><tspan x={node.x + 14}>{node.title}</tspan><tspan x={node.x + 14} dy="20">{node.line2}</tspan></text>
+              </a>
+            ))}
+          </svg>
+        </div>
       </figure>
 
       <h3 className="sub" style={{ fontSize: "var(--gar-step-2)" }}>Playbooks by role</h3>
