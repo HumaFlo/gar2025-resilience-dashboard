@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BCR, BIG_FIVE, DECADES, GLOBAL_MORTALITY, ICEBERG, INCOME_2050, KPIS, MHEWS, SCALE, SECTIONS, SENDAI_TARGETS,
   SPIRALS, SPIRAL_NOTE, TRENDS, VULNERABLE,
@@ -35,13 +35,9 @@ function SeabornChart({ file, alt, values }: { file: string; alt: string; values
 
 function SpiralSystem() {
   const [selected, setSelected] = useState(1);
-  const nodes = useRef<Array<SVGGElement | null>>([]);
   const spiral = SPIRALS.find((s) => s.n === selected) ?? SPIRALS[0];
 
-  const choose = (n: number, focus = false) => {
-    setSelected(n);
-    if (focus) requestAnimationFrame(() => nodes.current[n - 1]?.focus());
-  };
+  const choose = (n: number) => setSelected(n);
 
   const move = (e: React.KeyboardEvent<SVGGElement>, n: number) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -54,35 +50,38 @@ function SpiralSystem() {
     if (!forward && !backward) return;
     e.preventDefault();
     const next = forward ? (n === 3 ? 1 : n + 1) : (n === 1 ? 3 : n - 1);
-    choose(next, true);
+    choose(next);
+    const svg = e.currentTarget.ownerSVGElement;
+    requestAnimationFrame(() => svg?.querySelectorAll<SVGGElement>(".gar-petals__node")[next - 1]?.focus());
   };
 
   const petals = [
-    { n: 1, x: 300, y: 95, lines: ["Risk", "creation"] },
-    { n: 2, x: 454, y: 365, lines: ["Risk-transfer", "finance"] },
-    { n: 3, x: 146, y: 365, lines: ["Response-", "repeat"] },
+    { n: 1, x: 300, y: 95, mobileX: 115, mobileY: 95, lines: ["The", "risk-creation", "addiction"] },
+    { n: 2, x: 454, y: 365, mobileX: 235, mobileY: 275, lines: ["The", "risk-transfer", "finance spiral"] },
+    { n: 3, x: 146, y: 365, mobileX: 115, mobileY: 455, lines: ["The", "response-repeat", "spiral"] },
   ];
   const flows = [
-    { n: 1, d: "M329 174 C380 183 417 224 422 276" },
-    { n: 2, d: "M387 413 C338 449 262 449 213 413" },
-    { n: 3, d: "M178 276 C183 224 220 183 271 174" },
+    { n: 1, d: "M329 174 C380 183 417 224 422 276", mobile: "M166 157 C185 173 190 190 196 203" },
+    { n: 2, d: "M387 413 C338 449 262 449 213 413", mobile: "M192 337 C178 357 166 368 160 382" },
+    { n: 3, d: "M178 276 C183 224 220 183 271 174", mobile: "M37 428 C5 350 5 175 37 120" },
   ];
 
-  return (
-    <div className="gar-petals">
-      <div className="gar-petals__viz">
-        <p className="gar-vortex__instruction">Select a spiral to explore its mechanism and response.</p>
-        <svg viewBox="0 0 600 500" role="group" aria-labelledby="spiral-petals-title spiral-petals-desc">
-          <title id="spiral-petals-title">Three spirals feed each other</title>
-          <desc id="spiral-petals-desc">Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
-          {flows.map((flow) => <path key={flow.n} d={flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} />)}
-          <text className="gar-petals__thesis" x="300" y="286" textAnchor="middle">
-            <tspan x="300">Three spirals</tspan><tspan x="300" dy="28">feed each other</tspan>
-          </text>
-          {petals.map((petal) => (
+  const diagram = (mobile: boolean) => {
+    const suffix = mobile ? "mobile" : "desktop";
+    return (
+      <svg className={`gar-petals__diagram--${suffix}`} viewBox={mobile ? "0 0 350 570" : "0 0 600 500"} role="group" aria-labelledby={`spiral-title-${suffix} spiral-desc-${suffix}`}>
+        <title id={`spiral-title-${suffix}`}>Three spirals feed each other</title>
+        <desc id={`spiral-desc-${suffix}`}>Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
+        {flows.map((flow) => <path key={flow.n} d={mobile ? flow.mobile : flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} />)}
+        <text className="gar-petals__thesis" x={mobile ? 175 : 300} y={mobile ? 553 : 286} textAnchor="middle">
+          {mobile ? "Three spirals feed each other" : <><tspan x="300">Three spirals</tspan><tspan x="300" dy="28">feed each other</tspan></>}
+        </text>
+        {petals.map((petal) => {
+          const x = mobile ? petal.mobileX : petal.x;
+          const y = mobile ? petal.mobileY : petal.y;
+          return (
             <g
               key={petal.n}
-              ref={(el) => { nodes.current[petal.n - 1] = el; }}
               className={`gar-petals__node${selected === petal.n ? " is-selected" : ""}`}
               role="button"
               tabIndex={0}
@@ -92,17 +91,24 @@ function SpiralSystem() {
               onClick={() => choose(petal.n)}
               onKeyDown={(e) => move(e, petal.n)}
             >
-              <circle cx={petal.x} cy={petal.y} r="80" />
-              <text className="gar-petals__number" x={petal.x} y={petal.y - 12} textAnchor="middle">{petal.n}</text>
-              <text className="gar-petals__label" x={petal.x} y={petal.y + 17} textAnchor="middle">
-                <tspan x={petal.x}>{petal.lines[0]}</tspan><tspan x={petal.x} dy="20">{petal.lines[1]}</tspan>
+              <circle cx={x} cy={y} r="80" />
+              <text className="gar-petals__number" x={x} y={y - 24} textAnchor="middle">{petal.n}</text>
+              <text className="gar-petals__label" x={x} y={y + 3} textAnchor="middle">
+                {petal.lines.map((line, index) => <tspan key={line} x={x} dy={index ? 20 : 0}>{line}</tspan>)}
               </text>
             </g>
-          ))}
-        </svg>
-        <ol className="gar-petals__mobile">
-          {SPIRALS.map((s) => <li key={s.n}><button type="button" aria-pressed={selected === s.n} onClick={() => choose(s.n)}>{s.n}. {s.title}</button></li>)}
-        </ol>
+          );
+        })}
+      </svg>
+    );
+  };
+
+  return (
+    <div className="gar-petals">
+      <div className="gar-petals__viz">
+        <p className="gar-vortex__instruction">Select a spiral to explore its mechanism and response.</p>
+        {diagram(false)}
+        {diagram(true)}
       </div>
 
       <section id="spiral-detail" className="gar-spiral-detail" aria-live="polite" aria-labelledby="spiral-detail-title">
