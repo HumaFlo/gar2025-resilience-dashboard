@@ -243,7 +243,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-spiral-detail a { display: inline; font-weight: 600; }
 .gar-spiral-register { margin-top: 2rem; border-top: 2px solid var(--gar-ink); }
 .gar-spiral-register > summary { min-height: 3rem; padding: 0.65rem 0; cursor: pointer; font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 600; }
-.gar-spiral-register > summary span { padding: 0.1rem 0.3rem; background: var(--gar-accent); color: var(--gar-sheet); box-decoration-break: clone; }
+.gar-spiral-register > summary span { padding: 0.11rem 0.3rem 0.1rem; background: var(--gar-accent); color: var(--gar-sheet); box-decoration-break: clone; }
 .gar-spiral-register > summary:focus-visible { outline: 3px solid var(--gar-accent); outline-offset: 3px; }
 .gar-spiral { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 2rem; padding-block: 1.5rem; border-top: 2px solid var(--gar-ink); }
 .gar-spiral + .gar-spiral { margin-top: 0; }
