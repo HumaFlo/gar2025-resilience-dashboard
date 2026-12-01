@@ -183,8 +183,6 @@ export default function Dashboard() {
             <div className="gar-figure__img">
               <img src={`${BASE}/images/iceberg.jpg`} width={2048} height={1614} alt="An iceberg photographed at the waterline: a small tip above the surface and a far larger mass below." fetchPriority="high" />
               <span className="gar-figure__line" aria-hidden="true" />
-            </div>
-            <figcaption>
               <div className="gar-ledger">
                 <div>
                   <span className="label">Above the waterline</span>
@@ -197,6 +195,8 @@ export default function Dashboard() {
                   <span className="label">{ICEBERG.indirect.share}, an {ICEBERG.indirect.undercount} undercount</span>
                 </div>
               </div>
+            </div>
+            <figcaption>
               <p className="gar-figure__note">Official reporting stops at the dashed line.</p>
             </figcaption>
           </figure>
