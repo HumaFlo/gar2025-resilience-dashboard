@@ -334,10 +334,17 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 .gar-acc__leads { grid-column: 1 / -1; font-size: var(--gar-step--1); color: var(--gar-muted); }
 .gar-acc__leads b { font-family: var(--gar-font-head); color: var(--gar-ink); }
 .gar-chapter-page { border-bottom: 2px solid var(--gar-ink); background: var(--gar-sheet); }
-.gar-chapter-page .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 5.5rem; }
-.gar-chapter-page a { display: inline-grid; gap: 0.15rem; font-family: var(--gar-font-head); font-size: var(--gar-step-1); font-weight: 500; text-decoration: none; }
-.gar-chapter-page a span { color: var(--gar-muted); font-family: var(--gar-font-body); font-size: 0.75rem; font-weight: 500; }
+.gar-chapter-page .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 5.5rem; padding-block: 0.75rem; }
+.gar-chapter-page a { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; text-decoration: none; }
+.gar-chapter-page__direction { color: var(--gar-muted); font-family: var(--gar-font-body); font-size: 0.75rem; font-weight: 500; }
+.gar-chapter-page__button {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.9rem;
+  background: var(--gar-accent); color: var(--gar-accent-ink); font-family: var(--gar-font-head);
+  font-size: var(--gar-step--1); font-weight: 600; white-space: nowrap;
+}
+.gar-chapter-page a:hover .gar-chapter-page__button { background: var(--gar-ink); color: var(--gar-sheet); }
 .gar-chapter-page > .wrap > div:last-child { text-align: right; }
+.gar-chapter-page > .wrap > div:last-child a { align-items: flex-end; }
 .gar-chapter-page > .wrap > span { color: var(--gar-accent); font-size: var(--gar-step--1); }
 .gar-chapter-page__start, .gar-chapter-page__end { color: var(--gar-muted); font-family: var(--gar-font-body); font-size: var(--gar-step--1); }
 
@@ -483,8 +490,8 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
   .gar-index ol { scrollbar-width: thin; scrollbar-color: var(--gar-viz-border) transparent; }
   .gar-index ol::-webkit-scrollbar { display: block; height: 3px; }
   .gar-index ol::-webkit-scrollbar-thumb { background: var(--gar-viz-border); }
-  .gar-chapter-page .wrap { min-height: 5rem; }
-  .gar-chapter-page a { font-size: var(--gar-step-0); }
+  .gar-chapter-page .wrap { gap: 0.5rem; min-height: 5rem; }
+  .gar-chapter-page__button { gap: 0.4rem; padding-inline: 0.65rem; }
   .gar-atlas__intro { gap: 1rem; }
   .gar-map__head { align-items: start; }
   .gar-map__stage, .gar-map__svg { min-height: 15rem; }

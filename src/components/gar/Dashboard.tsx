@@ -470,11 +470,17 @@ export default function Dashboard() {
       <nav className="gar-chapter-page" aria-label="Chapter pagination">
         <div className="wrap">
           <div>
-            {previous ? <a href={`#${previous.id}`}><span>Previous chapter</span>{previous.label}</a> : <span className="gar-chapter-page__start">Start of report</span>}
+            {previous ? <a href={`#${previous.id}`}>
+              <span className="gar-chapter-page__direction">Previous chapter</span>
+              <span className="gar-chapter-page__button"><span aria-hidden="true">←</span>{previous.label}</span>
+            </a> : <span className="gar-chapter-page__start">Start of report</span>}
           </div>
           <span className="num">{String(current + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")}</span>
           <div>
-            {next ? <a href={`#${next.id}`}><span>Next chapter</span>{next.label}</a> : <span className="gar-chapter-page__end">Action summary</span>}
+            {next ? <a href={`#${next.id}`}>
+              <span className="gar-chapter-page__direction">Next chapter</span>
+              <span className="gar-chapter-page__button">{next.label}<span aria-hidden="true">→</span></span>
+            </a> : <span className="gar-chapter-page__end">Action summary</span>}
           </div>
         </div>
       </nav>

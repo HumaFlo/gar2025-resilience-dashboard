@@ -147,7 +147,7 @@ Primary actions use Signal Red with Evidence Sheet text, a 3rem minimum height, 
 
 ### Navigation
 
-The sticky mast uses a compact brand block, route navigation, and a horizontally scrollable chapter rail. Current routes and chapters use the same red-backed, white-text state. The rail keeps the active chapter in view, and anchor offsets follow the mast's actual height so headings and action areas are not obscured.
+The sticky mast uses a compact brand block, route navigation, and a horizontally scrollable chapter rail. Current routes and chapters use the same red-backed, white-text state; previous/next chapter links echo it with directional arrows. The rail keeps the active chapter in view, and anchor offsets follow the mast's actual height so headings and action areas are not obscured.
 
 ### Inputs
 
