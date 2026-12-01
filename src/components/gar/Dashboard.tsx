@@ -75,12 +75,7 @@ function SpiralSystem() {
         <svg viewBox="0 0 600 500" role="group" aria-labelledby="spiral-petals-title spiral-petals-desc">
           <title id="spiral-petals-title">Three spirals feed each other</title>
           <desc id="spiral-petals-desc">Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
-          <defs>
-            <marker id="petal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="2" markerHeight="2" orient="auto">
-              <path d="M0 0 L10 5 L0 10 Z" />
-            </marker>
-          </defs>
-          {flows.map((flow) => <path key={flow.n} d={flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} markerEnd="url(#petal-arrow)" />)}
+          {flows.map((flow) => <path key={flow.n} d={flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} />)}
           <text className="gar-petals__thesis" x="300" y="286" textAnchor="middle">
             <tspan x="300">Three spirals</tspan><tspan x="300" dy="28">feed each other</tspan>
           </text>

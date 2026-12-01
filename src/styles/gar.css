@@ -221,7 +221,6 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-petals__viz svg { display: block; width: 100%; height: auto; }
 .gar-petals__flow { fill: none; stroke: var(--gar-viz-muted); stroke-width: 17; stroke-linecap: round; }
 .gar-petals__flow.is-selected { stroke: var(--gar-viz-ramp-5); }
-.gar-petals marker path { fill: context-stroke; }
 .gar-petals__node { cursor: pointer; }
 .gar-petals__node circle { fill: var(--gar-muted); stroke: var(--gar-paper); stroke-width: 5; transition: fill 0.18s ease-out; }
 .gar-petals__node.is-selected circle, .gar-petals__node:hover circle { fill: var(--gar-viz-ramp-5); }
