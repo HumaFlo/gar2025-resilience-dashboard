@@ -107,9 +107,9 @@ function SpiralSystem() {
   };
 
   const petals = [
-    { n: 1, x: 300, y: 95, mobileX: 210, mobileY: 75, lines: ["The", "risk-creation", "addiction"] },
-    { n: 2, x: 454, y: 365, mobileX: 340, mobileY: 280, lines: ["The", "risk-transfer", "finance spiral"] },
-    { n: 3, x: 146, y: 365, mobileX: 80, mobileY: 280, lines: ["The", "response-repeat", "spiral"] },
+    { n: 1, x: 300, y: 95, mobileX: 210, mobileY: 80, lines: ["risk-", "creation", "addiction"] },
+    { n: 2, x: 454, y: 365, mobileX: 340, mobileY: 280, lines: ["risk-", "transfer", "finance"] },
+    { n: 3, x: 146, y: 365, mobileX: 80, mobileY: 280, lines: ["response-", "repeat", "spiral"] },
   ];
   const flows = [
     { n: 1, d: "M329 174 C380 183 417 224 422 276", mobile: "M247 136 C280 147 304 174 311 210" },
@@ -124,7 +124,7 @@ function SpiralSystem() {
         <title id={`spiral-title-${suffix}`}>Three spirals feed each other</title>
         <desc id={`spiral-desc-${suffix}`}>Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
         {flows.map((flow) => <path key={flow.n} d={mobile ? flow.mobile : flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} />)}
-        <text className="gar-petals__thesis" x={mobile ? 210 : 300} y={mobile ? 214 : 286} textAnchor="middle">
+        <text className="gar-petals__thesis" x={mobile ? 210 : 300} y={mobile ? 190 : 286} textAnchor="middle">
           <tspan x={mobile ? 210 : 300}>Three spirals</tspan><tspan x={mobile ? 210 : 300} dy={mobile ? 23 : 28}>feed each other</tspan>
         </text>
         {petals.map((petal) => {
@@ -142,10 +142,10 @@ function SpiralSystem() {
               onClick={() => choose(petal.n)}
               onKeyDown={(e) => move(e, petal.n)}
             >
-              <circle cx={x} cy={y} r={mobile ? 70 : 80} />
-              <text className="gar-petals__number" x={x} y={y - 22} textAnchor="middle">{petal.n}</text>
-              <text className="gar-petals__label" x={x} y={y + 1} textAnchor="middle">
-                {petal.lines.map((line, index) => <tspan key={line} x={x} dy={index ? 18 : 0}>{line}</tspan>)}
+              <circle cx={x} cy={y} r={mobile ? 75 : 85} />
+              <text className="gar-petals__number" x={x} y={y - 40} textAnchor="middle">{petal.n}</text>
+              <text className="gar-petals__label" x={x} y={y - 9} textAnchor="middle">
+                {petal.lines.map((line, index) => <tspan key={line} x={x} dy={index ? 25 : 0}>{line}</tspan>)}
               </text>
             </g>
           );
