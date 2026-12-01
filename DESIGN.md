@@ -125,7 +125,7 @@ Newsreader carries report-scale headlines and system-node titles. Inter carries 
 
 The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem.
 
-The Chapter 6 operating system uses a seven/five evidence-to-detail split. Three circular petals and curved connecting lines form a feedback cycle, showing how repeated response leaves risk creation unchecked. Selecting a petal emphasizes it while the other two remain legible. On narrow screens the cycle becomes vertical and stacks above the detail. Long tables scroll inside their own bounded region; the page itself does not overflow.
+The Chapter 6 operating system uses a seven/five evidence-to-detail split. Three circular petals and curved connecting lines form a feedback cycle, showing how repeated response leaves risk creation unchecked. Selecting a petal emphasizes it while the other two remain legible. On narrow screens the compact triangular cycle stacks above the detail. Long tables scroll inside their own bounded region; the page itself does not overflow.
 
 Spacing follows a 0.5rem base rhythm, with larger separation at chapter boundaries and tighter grouping around controls and captions.
 
