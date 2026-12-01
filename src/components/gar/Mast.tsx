@@ -13,16 +13,13 @@ export default function Mast() {
 
   useEffect(() => {
     if (!onHome) return;
-    const targets = SECTIONS.map((s) => document.getElementById(s.id)).filter((n): n is HTMLElement => !!n);
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActive(hit.target.id);
-      },
-      { rootMargin: "-120px 0px -60% 0px" }
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
+    const sync = () => {
+      const id = window.location.hash.replace("#", "");
+      setActive(/^area-[1-6]$/.test(id) ? "actions" : SECTIONS.some((s) => s.id === id) ? id : "costs");
+    };
+    queueMicrotask(sync);
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, [onHome]);
 
   return (

@@ -233,8 +233,8 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-petals__thesis { fill: var(--gar-ink); font: 600 23px var(--gar-font-head); }
 .gar-petals__diagram--mobile .gar-petals__thesis { font-size: 19px; }
 .gar-spiral-detail { display: flex; flex-direction: column; padding: 1.25rem; border-top: 3px solid var(--gar-accent); background: var(--gar-sheet); }
-.gar-spiral-detail__thesis { margin-bottom: 1.5rem; font-family: var(--gar-font-head); font-size: var(--gar-step-2); line-height: 1.1; }
-.gar-spiral-detail h3 { font-size: var(--gar-step-3); font-weight: 500; line-height: 1.05; }
+.gar-spiral-detail__thesis { margin-bottom: 1.5rem; font-family: var(--gar-font-head); font-size: var(--gar-step-1); line-height: 1.15; }
+.gar-spiral-detail h3 { font-size: var(--gar-step-2); font-weight: 500; line-height: 1.05; }
 .gar-spiral-detail__sub { margin-top: 0.45rem; color: var(--gar-muted); font-size: var(--gar-step--1); }
 .gar-spiral-detail dl { margin: 1.25rem 0 0; }
 .gar-spiral-detail dl > div { padding-block: 0.9rem; border-top: 1px solid var(--gar-rule); }
