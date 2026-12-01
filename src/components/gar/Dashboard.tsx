@@ -249,7 +249,7 @@ export default function Dashboard() {
           <Head label="Chapter 4" title="Five hazards drive 95% of losses">
             Costs per decade have roughly tripled. Storms, floods and earthquakes carry most of the bill; heat is the smallest line and the fastest to grow.
           </Head>
-          <div className="gar-cols gar-cols--7-5">
+          <div className="gar-cols">
             <div>
               <h3 className="sub" id="hazards-h">Direct disaster cost by decade</h3>
               <SeabornChart

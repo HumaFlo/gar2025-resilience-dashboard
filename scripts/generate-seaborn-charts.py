@@ -2,6 +2,7 @@ from pathlib import Path
 import re
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import to_rgb
 import pandas as pd
 import seaborn as sns
 
@@ -44,11 +45,11 @@ sns.set_theme(
 )
 
 
-def finish(ax, path, width, height):
+def finish(ax, path, width, height, labelsize=10):
     sns.despine(ax=ax, left=True, bottom=True)
     ax.grid(axis="x", color=RULE, linewidth=0.7)
     ax.grid(axis="y", visible=False)
-    ax.tick_params(axis="both", length=0, labelsize=10)
+    ax.tick_params(axis="both", length=0, labelsize=labelsize)
     ax.set_ylabel("")
     fig = ax.figure
     fig.set_size_inches(width, height)
@@ -57,10 +58,14 @@ def finish(ax, path, width, height):
     plt.close(fig)
 
 
-def horizontal(name, labels, values, value_labels, xmax, accent_index=()):
+def horizontal(name, labels, values, value_labels, xmax, accent_index=(), top_first=False, height=None, width=7, fontsize=10, adaptive_text=False):
+    if top_first:
+        labels, values, value_labels = list(reversed(labels)), list(reversed(values)), list(reversed(value_labels))
+        accent_index = tuple(len(labels) - 1 - i for i in accent_index)
     df = pd.DataFrame({"label": labels, "value": values})
     order = list(reversed(labels))
-    fig, ax = plt.subplots(figsize=(7, max(2.6, len(labels) * 0.55)))
+    height = height or max(2.6, len(labels) * 0.55)
+    fig, ax = plt.subplots(figsize=(width, height))
     def color(i, value):
         if i in accent_index:
             return ACCENT
@@ -70,24 +75,13 @@ def horizontal(name, labels, values, value_labels, xmax, accent_index=()):
     sns.barplot(data=df, x="value", y="label", order=order, hue="label", hue_order=order, palette=list(reversed(palette)), legend=False, saturation=1, ax=ax, width=0.62)
     ax.set_xlim(0, xmax)
     ax.set_xlabel("")
-    for i, (raw, label) in enumerate(zip(reversed(values), reversed(value_labels))):
+    for i, (raw, label, fill) in enumerate(zip(reversed(values), reversed(value_labels), reversed(palette))):
         inside = raw > 0.18 * xmax
-        ax.text((0.02 if inside else (raw / xmax) + 0.025) * xmax, i, label, va="center", color=PAPER if inside else INK, fontweight="bold", fontsize=10)
-    finish(ax, name, 7, max(2.6, len(labels) * 0.55))
-
-
-def column(name, labels, values):
-    df = pd.DataFrame({"period": labels, "value": values})
-    fig, ax = plt.subplots(figsize=(7, 3.2))
-    palette = [VIZ_RAMP[round((value / 260) * (len(VIZ_RAMP) - 1))] for value in values]
-    palette[-1] = ACCENT
-    sns.barplot(data=df, x="period", y="value", hue="period", palette=palette, legend=False, saturation=1, ax=ax, width=0.66)
-    ax.set_xlabel("")
-    ax.set_ylabel("USD billions a year", fontsize=9)
-    ax.set_ylim(0, 260)
-    for bar, value in zip(ax.patches, values):
-        ax.text(bar.get_x() + bar.get_width() / 2, value + 5, f"≈${value}B", ha="center", va="bottom", fontsize=9, color=INK)
-    finish(ax, name, 7, 3.2)
+        components = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in to_rgb(fill)]
+        luminance = sum(v * weight for v, weight in zip(components, (0.2126, 0.7152, 0.0722)))
+        text_color = INK if not inside or (adaptive_text and luminance > 0.18) else PAPER
+        ax.text((0.02 if inside else (raw / xmax) + 0.025) * xmax, i, label, va="center", color=text_color, fontweight="bold", fontsize=fontsize)
+    finish(ax, name, width, height, labelsize=fontsize)
 
 
 horizontal(
@@ -105,7 +99,19 @@ horizontal(
     accent_index=(0, 1),
 )
 
-column("decade-costs.svg", ["1970s", "1981–90", "1991–2000", "2001–10", "2011–20", "2021–23"], [65, 78, 82, 145, 195, 235])
+horizontal(
+    "decade-costs.svg",
+    ["1970s", "1981–90", "1991–2000", "2001–10", "2011–20", "2021–23"],
+    [65, 78, 82, 145, 195, 235],
+    ["≈$65B", "≈$78B", "≈$82B", "≈$145B", "≈$195B", "≈$235B"],
+    260,
+    accent_index=(5,),
+    top_first=True,
+    height=3.2,
+    width=6,
+    fontsize=14,
+    adaptive_text=True,
+)
 
 horizontal(
     "hazard-losses.svg",
@@ -114,6 +120,11 @@ horizontal(
     ["$2,900B", "$1,500B", "$1,590B", "$307B", "$75B"],
     3100,
     accent_index=(0,),
+    top_first=True,
+    height=3.2,
+    width=6,
+    fontsize=14,
+    adaptive_text=True,
 )
 
 fig, ax = plt.subplots(figsize=(7, 2.8))
