@@ -35,6 +35,11 @@ type GeoFeature = {
   properties: { name: string };
   geometry: { type: "Polygon"; coordinates: Polygon[] } | { type: "MultiPolygon"; coordinates: Polygon[][] };
 };
+type MapCallout = { country: AtlasCountry; x: number; y: number; bx: number; by: number };
+
+const CALLOUT_WIDTH = 146;
+const CALLOUT_HEIGHT = 24;
+const CALLOUT_GAP = 4;
 
 function polygons(f: GeoFeature): Polygon[][] {
   return f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
@@ -42,6 +47,28 @@ function polygons(f: GeoFeature): Polygon[][] {
 
 function project([lon, lat]: Position): Position {
   return [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
+}
+
+function placeCallouts(countries: readonly AtlasCountry[]): MapCallout[] {
+  const placed: MapCallout[] = [];
+  countries.forEach((country, i) => {
+    const [x, y] = project(country.coords);
+    const bx = Math.min(840, Math.max(14, x - 68));
+    const preferred = Math.min(464, Math.max(12, y - 39 - (i % 2) * 9));
+    const candidates = [
+      preferred, 12, 464, y - CALLOUT_HEIGHT - CALLOUT_GAP, y + CALLOUT_GAP,
+      ...placed.flatMap((p) => [p.by - CALLOUT_HEIGHT - CALLOUT_GAP, p.by + CALLOUT_HEIGHT + CALLOUT_GAP]),
+    ].sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+    const by = candidates.find((candidate) =>
+      candidate >= 12 && candidate <= 464 &&
+      (candidate + CALLOUT_HEIGHT + CALLOUT_GAP <= y || candidate >= y + CALLOUT_GAP) &&
+      placed.every((p) =>
+        bx + CALLOUT_WIDTH + CALLOUT_GAP <= p.bx || p.bx + CALLOUT_WIDTH + CALLOUT_GAP <= bx ||
+        candidate + CALLOUT_HEIGHT + CALLOUT_GAP <= p.by || p.by + CALLOUT_HEIGHT + CALLOUT_GAP <= candidate));
+    if (by === undefined) throw new Error(`Could not place map label for ${country.name}`);
+    placed.push({ country, x, y, bx, by });
+  });
+  return placed;
 }
 
 function pathFor(rings: Polygon[]): string {
@@ -87,6 +114,7 @@ export default function Atlas() {
   const ranked = useMemo(() => [...list]
     .sort((a, b) => inverted ? a[metricId] - b[metricId] : b[metricId] - a[metricId])
     .slice(0, 5), [list, metricId, inverted]);
+  const callouts = useMemo(() => placeCallouts(ranked), [ranked]);
 
   const rows = useMemo(() => {
     const searched = query.trim()
@@ -163,11 +191,11 @@ export default function Atlas() {
               {status === "ready" && <svg className="gar-map__svg" viewBox="0 0 1000 500" role="img" aria-label={`Flat world map of ${metric.shortLabel}. Select countries from the ranked list or table for details.`}>
                 <defs><filter id="gar-map-halo" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3" floodColor={MAP_INK} floodOpacity="0.7" /></filter></defs>
                 <rect width="1000" height="500" fill="transparent" />
-                {features.map((f) => {
+                {features.map((f, index) => {
                   const country = countryForFeature(f.properties.name);
                   const active = country && list.some((c) => c.name === country.name);
                   const isSelected = active && country.name === selected.name;
-                  return <path key={f.properties.name} d={polygons(f).map(pathFor).join(" ")} fill={active ? rampAt(intensity(country[metricId], metricId, domain)) : MAP_LAND} stroke={isSelected ? MAP_INK : MAP_BORDER} strokeWidth={isSelected ? 2.5 : 0.55} className={`${active ? "is-mapped" : ""}${isSelected ? " is-selected-country" : ""}`} onClick={active ? () => setSelectedName(country.name) : undefined}><title>{country ? `${country.name}: ${fmtVal(country[metricId], metric.unit)}` : f.properties.name}</title></path>;
+                  return <path key={f.properties.name || `feature-${index}`} d={polygons(f).map(pathFor).join(" ")} fill={active ? rampAt(intensity(country[metricId], metricId, domain)) : MAP_LAND} stroke={isSelected ? MAP_INK : MAP_BORDER} strokeWidth={isSelected ? 2.5 : 0.55} className={`${active ? "is-mapped" : ""}${isSelected ? " is-selected-country" : ""}`} onClick={active ? () => setSelectedName(country.name) : undefined}><title>{country ? `${country.name}: ${fmtVal(country[metricId], metric.unit)}` : f.properties.name}</title></path>;
                 })}
                 <g className="gar-map__overlay" aria-hidden="true">
                   {list.map((c) => {
@@ -178,16 +206,14 @@ export default function Atlas() {
                       <rect x={x - 1.6} y={y - h} width={3.2} height={h} fill={c.name === selected.name ? MAP_INK : rampAt(intensity(c[metricId], metricId, domain))} stroke={MAP_INK} strokeWidth={0.45} />
                     </g>;
                   })}
-                  {ranked.map((c, i) => {
-                    const [x, y] = project(c.coords);
-                    const bx = Math.min(840, Math.max(14, x - 68));
-                    const by = Math.max(12, y - 39 - (i % 2) * 9);
+                  {callouts.map(({ country: c, x, y, bx, by }) =>
+                    <line key={`${c.name}-leader`} className="gar-map__callout" x1={x} y1={y} x2={Math.min(bx + CALLOUT_WIDTH - 4, Math.max(bx + 4, x))} y2={by > y ? by : by + CALLOUT_HEIGHT} stroke={MAP_INK} strokeWidth={0.75} />)}
+                  {callouts.map(({ country: c, bx, by }, i) => {
                     const label = c.name === "United States of America" ? "US" :
                       c.name === "Democratic Republic of the Congo" ? "DR Congo" :
                       c.name === "Papua New Guinea" ? "Papua N.G." : c.name;
                     return <g key={`${c.name}-label`} className={`gar-map__callout is-rank-${i + 1}${c.name === selected.name ? " is-active" : ""}`}>
-                      <line x1={x} y1={y} x2={x} y2={by + 24} stroke={MAP_INK} strokeWidth={0.75} />
-                      <rect x={bx} y={by} width={146} height={24} fill={c.name === selected.name ? MAP_INK : "var(--gar-sheet)"} stroke={MAP_INK} strokeWidth={0.75} />
+                      <rect x={bx} y={by} width={CALLOUT_WIDTH} height={CALLOUT_HEIGHT} fill={c.name === selected.name ? MAP_INK : "var(--gar-sheet)"} stroke={MAP_INK} strokeWidth={0.75} />
                       <text x={bx + 7} y={by + 16}>{label} · {fmtVal(c[metricId], metric.unit)}</text>
                     </g>;
                   })}

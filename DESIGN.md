@@ -114,8 +114,8 @@ Newsreader carries report-scale headlines and system-node titles. Inter carries 
 
 ### Hierarchy
 
-- **Display** (500, fluid 2.5–4.75rem, 0.98 line-height): opening claim and page-level atlas statement.
-- **Title** (500, fluid 2–3rem, 1.08): chapter and major evidence-section headings.
+- **Display** (500, fluid 2.5–4.75rem, 0.98 line-height): opening claim.
+- **Title** (500, fluid 2–3rem, 1.08): atlas statement, chapter and major evidence-section headings.
 - **Body** (400, 1.0625rem, 1.55): explanatory prose, capped by a readable measure.
 - **Data** (400–600, 0.875rem): values, rankings, ordered nodes, and numeric alignment.
 
@@ -123,7 +123,7 @@ Newsreader carries report-scale headlines and system-node titles. Inter carries 
 
 ## Layout
 
-The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem.
+The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem. Headline figures and atlas summaries retain a two-column comparison at phone widths where space permits.
 
 The Chapter 6 operating system uses a seven/five evidence-to-detail split. Three circular petals and curved connecting lines form a feedback cycle, showing how repeated response leaves risk creation unchecked. Selecting a petal emphasizes it while the other two remain legible. On narrow screens the compact triangular cycle stacks above the detail. Long tables scroll inside their own bounded region; the page itself does not overflow.
 
@@ -137,7 +137,7 @@ The system is flat by default. Borders, tonal layers, selected color, and positi
 
 ## Shapes
 
-Forms are square-edged or near-square. Charts, detail panels, selectors, inputs, and navigation use 0–2px borders without rounded-card treatment. The Chapter 6 nodes are equally sized rectangular evidence stops, not decorative tiles.
+Forms are square-edged or near-square. Charts, detail panels, selectors, inputs, and navigation use 0–2px borders without rounded-card treatment. The Chapter 6 cycle uses three circular interactive petals.
 
 ## Components
 
@@ -147,7 +147,7 @@ Primary actions use Signal Red with Evidence Sheet text, a 3rem minimum height, 
 
 ### Navigation
 
-The sticky mast uses a compact brand block, route navigation, and a horizontally scrollable chapter rail. Active state is red-backed at route level and red-underlined or red-text within the chapter rail.
+The sticky mast uses a compact brand block, route navigation, and a horizontally scrollable chapter rail. Current routes and chapters use the same red-backed, white-text state. The rail keeps the active chapter in view, and anchor offsets follow the mast's actual height so headings and action areas are not obscured.
 
 ### Inputs
 

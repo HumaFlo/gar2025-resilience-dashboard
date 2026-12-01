@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { REPORT_URL, SECTIONS } from "@/lib/gar-content";
 
 export default function Mast() {
@@ -10,6 +10,22 @@ export default function Mast() {
   const onAtlas = pathname.replace(/\/$/, "").endsWith("/atlas");
   const onHome = pathname === "/" || pathname === "";
   const [active, setActive] = useState<string>("");
+  const mast = useRef<HTMLElement>(null);
+  const index = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const header = mast.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const updateHeight = () => root.style.setProperty("--gar-mast-height", `${header.getBoundingClientRect().height}px`);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--gar-mast-height");
+    };
+  }, []);
 
   useEffect(() => {
     if (!onHome) return;
@@ -22,8 +38,18 @@ export default function Mast() {
     return () => window.removeEventListener("hashchange", sync);
   }, [onHome]);
 
+  useEffect(() => {
+    const rail = index.current;
+    const selected = rail?.querySelector<HTMLAnchorElement>('[aria-current="true"]');
+    if (!rail || !selected) return;
+    const bounds = rail.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    if (item.left < bounds.left) rail.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right) rail.scrollLeft += item.right - bounds.right;
+  }, [active, onHome]);
+
   return (
-    <header className="gar-mast">
+    <header className="gar-mast" ref={mast}>
       <div className="wrap gar-mast__row">
         <Link href="/" className="gar-brand" aria-label="GAR 2025 Resilience Pays, home">
           <b>GAR 2025</b>
@@ -40,7 +66,7 @@ export default function Mast() {
       {onHome && (
         <nav className="gar-index" aria-label="Sections">
           <div className="wrap">
-            <ol>
+            <ol ref={index}>
               {SECTIONS.map((s) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>

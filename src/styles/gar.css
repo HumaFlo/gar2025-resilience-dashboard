@@ -58,7 +58,7 @@ html:has(.gar),
 body:has(.gar) {
   overflow-x: clip;
 }
-html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mast-height, 6.25rem) + 0.75rem); }
 
 .gar *, .gar *::before, .gar *::after { box-sizing: border-box; }
 .gar h1, .gar h2, .gar h3, .gar h4 {
@@ -98,7 +98,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-routes { display: flex; align-items: center; gap: 0.25rem; font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 500; flex-wrap: wrap; }
 .gar-routes a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; text-decoration: none; border-bottom: 2px solid transparent; }
 .gar-routes a[aria-current="page"] { border-bottom-color: var(--gar-accent); background: var(--gar-accent); color: var(--gar-accent-ink); font-weight: 600; }
-.gar-routes a:hover { background: var(--gar-wash); color: var(--gar-ink); }
+.gar-routes a:hover:not([aria-current="page"]) { background: var(--gar-wash); color: var(--gar-ink); }
 .gar-routes a.ext { text-decoration: underline; }
 
 .gar-index { border-top: 1px solid var(--gar-rule); background: var(--gar-paper); }
@@ -106,12 +106,14 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-index ol::-webkit-scrollbar { display: none; }
 .gar-index a {
   display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.9rem; white-space: nowrap;
-  font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 500; text-decoration: none;
+  font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 600; text-decoration: none;
   border-bottom: 2px solid transparent; color: var(--gar-muted);
 }
-.gar-index a:first-child { margin-left: -0.9rem; }
+.gar-index li:first-child a { margin-left: -0.9rem; }
 .gar-index a:hover { background: var(--gar-wash); color: var(--gar-ink); }
 .gar-index a[aria-current="true"] { background: var(--gar-accent); color: var(--gar-accent-ink); font-weight: 600; border-bottom-color: var(--gar-accent); }
+.gar-index a:focus-visible { outline-color: var(--gar-ink); outline-offset: -3px; }
+.gar-index a[aria-current="true"]:focus-visible { outline-color: var(--gar-accent-ink); }
 
 /* ---------- hero ---------- */
 .gar-hero { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 3.5rem); }
@@ -180,6 +182,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar tbody tr:hover td[data-heat] { background: color-mix(in srgb, var(--gar-viz-selected) calc(var(--heat) + 4%), var(--gar-wash)); }
 .gar .status-off { color: var(--gar-accent); font-weight: 700; }
 .gar .status { font-family: var(--gar-font-head); font-weight: 600; white-space: nowrap; }
+.gar-stack__mobile-label { display: none; }
 
 /* ---------- bars ---------- */
 .gar-bars { display: grid; gap: 0; }
@@ -353,9 +356,9 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-views { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 1.5rem; }
 
 /* ---------- atlas ---------- */
-.gar-atlas { padding-block: clamp(2rem, 5vw, 4rem) 5rem; }
+.gar-atlas { padding-block: clamp(1.75rem, 3vw, 2.5rem) 5rem; }
 .gar-atlas__intro { display: grid; grid-template-columns: minmax(0, 8fr) minmax(18rem, 4fr); gap: 2rem 4rem; align-items: end; padding-bottom: 1.75rem; border-bottom: 2px solid var(--gar-ink); }
-.gar-atlas h1 { font-family: var(--gar-font-head); font-size: var(--gar-step-4); letter-spacing: -0.035em; font-weight: 400; max-width: 52rem; margin-top: 0.45rem; }
+.gar-atlas h1 { font-family: var(--gar-font-head); font-size: var(--gar-step-3); letter-spacing: -0.035em; font-weight: 500; max-width: 52rem; margin-top: 0.45rem; }
 .gar-atlas__lede { font-size: var(--gar-step-0); line-height: 1.65; color: var(--gar-muted); max-width: 34rem; }
 .gar-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem); gap: 1.25rem 2rem; padding-block: 1rem; border-bottom: 1px solid var(--gar-rule); align-items: end; }
 .gar-controls__sets { display: grid; gap: 1rem; min-width: 0; }
@@ -381,7 +384,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.5rem; }
 .gar-stats li { padding: 0.25rem 1rem 0.25rem 0; }
 .gar-stats li + li { padding-left: 1rem; border-left: 1px solid var(--gar-rule); }
-.gar-stats .v { display: block; font-family: var(--gar-font-head); font-size: var(--gar-step-3); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.gar-stats .v { display: block; font-family: var(--gar-font-head); font-size: var(--gar-step-2); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
 
 .gar-atlas__main { display: grid; grid-template-columns: minmax(0, 8fr) minmax(17rem, 4fr); gap: clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.75rem; align-items: stretch; }
 .gar-map { position: relative; min-width: 0; background: var(--gar-sheet); border: 1px solid var(--gar-rule); }
@@ -414,7 +417,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .gar-legend__bar { height: 0.7rem; margin-block: 0.4rem; }
 .gar-legend__ends { display: flex; justify-content: space-between; color: var(--gar-muted); }
 .gar-country { padding: 1rem; border: 1px solid var(--gar-rule); border-top: 4px solid var(--gar-accent); background: var(--gar-sheet); min-width: 0; }
-.gar-country h2 { margin-top: 0.2rem; font-size: var(--gar-step-3); font-weight: 500; }
+.gar-country h2 { margin-top: 0.2rem; font-size: var(--gar-step-2); font-weight: 500; }
 .gar-country__meta { color: var(--gar-muted); font-size: var(--gar-step--1); margin-top: 0.2rem; }
 .gar-country__value { display: grid; gap: 0.15rem; margin-block: 1.5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gar-rule); }
 .gar-country__value strong { font-family: var(--gar-font-head); font-size: var(--gar-step-3); font-weight: 500; line-height: 1; }
@@ -462,7 +465,8 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-hero__grid, .gar-sec__head, .gar-cols, .gar-cols--7-5, .gar-money, .gar-play, .gar-atlas__intro, .gar-atlas__main, .gar-foot__grid { grid-template-columns: minmax(0, 1fr); }
   .gar-kpis ul, .gar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gar-kpis li:nth-child(3), .gar-stats li:nth-child(3) { padding-left: 0; border-left: 0; }
-  .gar-kpis li:nth-child(n+3) { border-top: 1px solid var(--gar-rule); }
+  .gar-kpis li:nth-child(n+3), .gar-stats li:nth-child(n+3) { border-top: 1px solid var(--gar-rule); }
+  .gar-stats li:nth-child(n+3) { padding-top: 0.6rem; }
   .gar-spiral { grid-template-columns: 2.5rem minmax(0, 1fr); }
   .gar-spiral__break { grid-column: 2; }
   .gar-controls { grid-template-columns: minmax(0, 1fr); }
@@ -473,6 +477,12 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-flow__canvas svg { min-width: 46rem; }
 }
 @media (max-width: 40rem) {
+  .gar-mast__row { gap: 0.25rem; }
+  .gar-brand b { padding-inline: 0.65rem; }
+  .gar-routes { gap: 0; }
+  .gar-index ol { scrollbar-width: thin; scrollbar-color: var(--gar-viz-border) transparent; }
+  .gar-index ol::-webkit-scrollbar { display: block; height: 3px; }
+  .gar-index ol::-webkit-scrollbar-thumb { background: var(--gar-viz-border); }
   .gar-chapter-page .wrap { min-height: 5rem; }
   .gar-chapter-page a { font-size: var(--gar-step-0); }
   .gar-atlas__intro { gap: 1rem; }
@@ -494,11 +504,14 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-petals__viz .gar-petals__diagram--mobile { display: block; }
   .gar-stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .gar-stack, .gar-stack tbody, .gar-stack tr, .gar-stack th, .gar-stack td { display: block; }
-  .gar-stack tr { display: grid; grid-template-columns: auto auto 1fr; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gar-rule); }
+  .gar-stack tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.3rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gar-rule); }
   .gar-stack th, .gar-stack td { border: 0; padding: 0; }
+  .gar-stack th { grid-column: 1 / -1; font-size: var(--gar-step-0); }
   .gar-stack td:last-child { grid-column: 1 / -1; max-width: none !important; }
   .gar-stack td.r { text-align: left; }
-  .gar-routes a { padding-inline: 0.5rem; }
+  .gar-stack td.status { white-space: normal; }
+  .gar-stack__mobile-label { display: inline; margin-right: 0.3rem; color: var(--gar-muted); font: 500 0.75rem var(--gar-font-body); }
+  .gar-routes a { padding-inline: 0.35rem; }
   .gar-brand span { display: none; }
   .gar-bar { grid-template-columns: minmax(0, 1fr) 4.5rem; }
   .gar-bar__track { grid-column: 1 / -1; grid-row: 2; }
@@ -513,7 +526,9 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-scale__m--low span { top: 8.2rem; }
   .gar-ledger .big { font-size: var(--gar-step-2); }
 }
-@media (max-width: 30rem) {
+@media (max-width: 22.5rem) {
+  .gar-brand b { padding-inline: 0.3rem; font-size: var(--gar-step--1); }
+  .gar-routes a { padding-inline: 0.25rem; }
   .gar-kpis ul, .gar-stats { grid-template-columns: minmax(0, 1fr); }
   .gar-kpis li + li, .gar-stats li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--gar-rule); }
 }

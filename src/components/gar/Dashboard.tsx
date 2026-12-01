@@ -12,12 +12,12 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const usd = (n: number) => `$${n.toLocaleString("en-US")}B`;
 const pos = (v: number) => `${(v / SCALE.max) * 100}%`;
 
-function Head({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
+function Head({ id, label, title, children }: { id: string; label: string; title: string; children: React.ReactNode }) {
   return (
     <div className="gar-sec__head">
       <div>
         <span className="label">{label}</span>
-        <h2>{title}</h2>
+        <h2 id={id}>{title}</h2>
       </div>
       <p>{children}</p>
     </div>
@@ -131,19 +131,30 @@ function SpiralSystem() {
 export default function Dashboard() {
   const [chapter, setChapter] = useState<string>("costs");
   const [chapterReady, setChapterReady] = useState(false);
+  const [anchor, setAnchor] = useState<{ id: string; initial: boolean } | null>(null);
 
   useEffect(() => {
+    let initial = true;
     const sync = () => {
       const id = window.location.hash.replace("#", "");
       const next = /^area-[1-6]$/.test(id) ? "actions" : SECTIONS.some((s) => s.id === id) ? id : "costs";
       setChapter(next);
       setChapterReady(true);
-      if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+      setAnchor(id ? { id, initial } : null);
+      initial = false;
     };
     queueMicrotask(sync);
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+
+  useEffect(() => {
+    if (!chapterReady || !anchor) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(anchor.id)?.scrollIntoView({ block: "start", behavior: anchor.initial ? "instant" : "auto" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chapterReady, chapter, anchor]);
 
   const visible = (id: string) => chapterReady && chapter !== id;
   const current = SECTIONS.findIndex((s) => s.id === chapter);
@@ -209,12 +220,12 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="costs" aria-labelledby="costs-h" hidden={visible("costs")}>
         <div className="wrap">
-          <Head label="The visible tip" title="What ledgers miss is eleven times what they record">
+          <Head id="costs-h" label="The visible tip" title="What ledgers miss is eleven times what they record">
             The $2.1T below the waterline is health, livelihoods, nature, displacement and broken supply chains. None of it reaches an official loss ledger.
           </Head>
           <div className="gar-cols">
             <div>
-              <h3 className="sub" id="costs-h">What sits below the waterline</h3>
+              <h3 className="sub">What sits below the waterline</h3>
               <SeabornChart
                 file="hidden-costs"
                 alt="Five components of the $2.1 trillion below-waterline cost, shown as horizontal bars"
@@ -249,12 +260,12 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="hazards" aria-labelledby="hazards-h" hidden={visible("hazards")}>
         <div className="wrap">
-          <Head label="Chapter 4" title="Five hazards drive 95% of losses">
+          <Head id="hazards-h" label="Chapter 4" title="Five hazards drive 95% of losses">
             Costs per decade have roughly tripled. Storms, floods and earthquakes carry most of the bill; heat is the smallest line and the fastest to grow.
           </Head>
           <div className="gar-cols">
             <div>
-              <h3 className="sub" id="hazards-h">Direct disaster cost by decade</h3>
+              <h3 className="sub">Direct disaster cost by decade</h3>
               <SeabornChart
                 file="decade-costs"
                 mobile
@@ -284,8 +295,8 @@ export default function Dashboard() {
                 {BIG_FIVE.map((h) => (
                   <tr key={h.name}>
                     <th scope="row">{h.name}</th>
-                    <td className="num r">{h.share}%</td>
-                    <td className="status">{h.status}</td>
+                    <td className="num r"><span className="gar-stack__mobile-label" aria-hidden="true">Share</span>{h.share}%</td>
+                    <td className="status"><span className="gar-stack__mobile-label" aria-hidden="true">Direction</span>{h.status}</td>
                     <td style={{ maxWidth: "46rem" }}>{h.note}</td>
                   </tr>
                 ))}
@@ -297,13 +308,13 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="spirals" aria-labelledby="spirals-h" hidden={visible("spirals")}>
         <div className="wrap">
-          <Head label="Chapter 6" title="Three spirals feed each other">
+          <Head id="spirals-h" label="Chapter 6" title="Three spirals feed each other">
             Each loop pushes losses onto the next. The report&rsquo;s way out is a breaker for each, all pointing at integrated risk financing.
           </Head>
           <div className="gar-spiral-intro">
             <SpiralSystem />
             <div>
-              <h3 className="sub" id="spirals-h">How the loops connect</h3>
+              <h3 className="sub">How the loops connect</h3>
               <p>{SPIRAL_NOTE}</p>
             </div>
           </div>
@@ -334,7 +345,7 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="gap" aria-labelledby="gap-h" hidden={visible("gap")}>
         <div className="wrap">
-          <Head label="Chapter 1" title="Deaths are falling; everything else is not">
+          <Head id="gap-h" label="Chapter 1" title="Deaths are falling; everything else is not">
             Of seven Sendai targets, two are on track. The people reached by disaster keep rising, and the poorest groups carry the most.
           </Head>
           <ul className="gar-trends">
@@ -348,7 +359,7 @@ export default function Dashboard() {
           </ul>
           <div className="gar-tablewrap">
             <table>
-              <caption id="gap-h">Sendai Framework targets, 2015-2023</caption>
+              <caption>Sendai Framework targets, 2015-2023</caption>
               <thead>
                 <tr><th scope="col">Target</th><th scope="col">Goal</th><th scope="col">Latest</th><th scope="col" className="r">Change</th><th scope="col">Status</th></tr>
               </thead>
@@ -390,12 +401,12 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="economics" aria-labelledby="eco-h" hidden={visible("economics")}>
         <div className="wrap">
-          <Head label="Chapters 5 and 6" title="Doing nothing costs a fifth of income">
+          <Head id="eco-h" label="Chapters 5 and 6" title="Doing nothing costs a fifth of income">
             Global income falls 19% by 2050 under current trends, and every dollar spent on resilience returns two to ten.
           </Head>
           <div className="gar-cols">
             <div>
-              <h3 className="sub" id="eco-h">Income decline by 2050, by region</h3>
+              <h3 className="sub">Income decline by 2050, by region</h3>
               <SeabornChart
                 file="income-decline"
                 alt="Projected income decline by region in 2050"
@@ -419,9 +430,9 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="gar-sec" id="money" aria-label="One cent in every hundred" hidden={visible("money")}>
+      <section className="gar-sec" id="money" aria-labelledby="money-h" hidden={visible("money")}>
         <div className="wrap">
-          <Head label="Chapter 6" title="One cent in every hundred">
+          <Head id="money-h" label="Chapter 6" title="One cent in every hundred">
             Benefit-cost ratios of 2:1 to 10:1 and higher are on the table, yet the financial system still funds cleanup, not preparation.
           </Head>
           <div className="gar-money">
@@ -449,10 +460,9 @@ export default function Dashboard() {
 
       <section className="gar-sec" id="actions" aria-labelledby="actions-h" hidden={visible("actions")}>
         <div className="wrap">
-          <Head label="Chapter 7" title="Six ways to break the cycle">
+          <Head id="actions-h" label="Chapter 7" title="Six ways to break the cycle">
             The report closes with six strategic action areas. Pick a role for its first moves, or open any area for its actions and lead actors.
           </Head>
-          <h2 id="actions-h" className="sr">Action areas and playbooks</h2>
           <ActionPlan />
         </div>
       </section>
