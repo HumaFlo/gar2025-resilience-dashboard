@@ -24,10 +24,13 @@ function Head({ label, title, children }: { label: string; title: string; childr
   );
 }
 
-function SeabornChart({ file, alt, values }: { file: string; alt: string; values: readonly string[] }) {
+function SeabornChart({ file, alt, values, mobile }: { file: string; alt: string; values: readonly string[]; mobile?: boolean }) {
   return (
     <figure className="gar-seaborn">
-      <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
+      <picture>
+        {mobile && <source media="(max-width: 40rem)" srcSet={`${BASE}/charts/${file}-mobile.svg`} />}
+        <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
+      </picture>
       <figcaption className="sr">{alt}. {values.join(". ")}.</figcaption>
     </figure>
   );
@@ -254,6 +257,7 @@ export default function Dashboard() {
               <h3 className="sub" id="hazards-h">Direct disaster cost by decade</h3>
               <SeabornChart
                 file="decade-costs"
+                mobile
                 alt="Approximate annual direct disaster cost by period, from the 1970s to 2021–2023"
                 values={DECADES.map((d) => `${d.label}: approximately ${usd(d.usd)} a year`)}
               />
@@ -263,6 +267,7 @@ export default function Dashboard() {
               <h3 className="sub">Losses, 1970-2023</h3>
               <SeabornChart
                 file="hazard-losses"
+                mobile
                 alt="Losses from 1970 to 2023 for the five costliest hazard types"
                 values={BIG_FIVE.map((h) => `${h.name}: ${usd(h.usd)}, ${h.share}% of losses`)}
               />

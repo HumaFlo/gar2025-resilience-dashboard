@@ -2,7 +2,6 @@ from pathlib import Path
 import re
 
 import matplotlib.pyplot as plt
-from matplotlib.colors import to_rgb
 import pandas as pd
 import seaborn as sns
 
@@ -58,14 +57,11 @@ def finish(ax, path, width, height, labelsize=10):
     plt.close(fig)
 
 
-def horizontal(name, labels, values, value_labels, xmax, accent_index=(), top_first=False, height=None, width=7, fontsize=10, adaptive_text=False):
-    if top_first:
-        labels, values, value_labels = list(reversed(labels)), list(reversed(values)), list(reversed(value_labels))
-        accent_index = tuple(len(labels) - 1 - i for i in accent_index)
+def horizontal(name, labels, values, value_labels, xmax, accent_index=()):
     df = pd.DataFrame({"label": labels, "value": values})
     order = list(reversed(labels))
-    height = height or max(2.6, len(labels) * 0.55)
-    fig, ax = plt.subplots(figsize=(width, height))
+    height = max(2.6, len(labels) * 0.55)
+    fig, ax = plt.subplots(figsize=(7, height))
     def color(i, value):
         if i in accent_index:
             return ACCENT
@@ -75,13 +71,35 @@ def horizontal(name, labels, values, value_labels, xmax, accent_index=(), top_fi
     sns.barplot(data=df, x="value", y="label", order=order, hue="label", hue_order=order, palette=list(reversed(palette)), legend=False, saturation=1, ax=ax, width=0.62)
     ax.set_xlim(0, xmax)
     ax.set_xlabel("")
-    for i, (raw, label, fill) in enumerate(zip(reversed(values), reversed(value_labels), reversed(palette))):
+    for i, (raw, label) in enumerate(zip(reversed(values), reversed(value_labels))):
         inside = raw > 0.18 * xmax
-        components = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in to_rgb(fill)]
-        luminance = sum(v * weight for v, weight in zip(components, (0.2126, 0.7152, 0.0722)))
-        text_color = INK if not inside or (adaptive_text and luminance > 0.18) else PAPER
-        ax.text((0.02 if inside else (raw / xmax) + 0.025) * xmax, i, label, va="center", color=text_color, fontweight="bold", fontsize=fontsize)
-    finish(ax, name, width, height, labelsize=fontsize)
+        ax.text((0.02 if inside else (raw / xmax) + 0.025) * xmax, i, label, va="center", color=PAPER if inside else INK, fontweight="bold", fontsize=10)
+    finish(ax, name, 7, height)
+
+
+def column(name, labels, values, value_labels, ymax, accent_index):
+    df = pd.DataFrame({"label": labels, "value": values})
+    palette = [
+        ACCENT if i in accent_index else VIZ_RAMP[round((value / ymax) * (len(VIZ_RAMP) - 1))]
+        for i, value in enumerate(values)
+    ]
+    for filename, size, fontsize in (
+        (name, (6, 2.3), 10),
+        (name.replace(".svg", "-mobile.svg"), (4.8, 2.65), 12),
+    ):
+        fig, ax = plt.subplots(figsize=size)
+        sns.barplot(data=df, x="label", y="value", hue="label", palette=palette, legend=False, saturation=1, ax=ax, width=0.62)
+        ax.set(xlabel="", ylabel="", ylim=(0, ymax))
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=RULE, linewidth=0.7)
+        ax.grid(axis="x", visible=False)
+        sns.despine(ax=ax, left=True, bottom=True)
+        ax.tick_params(axis="both", length=0, labelsize=fontsize)
+        for bar, value, label in zip(ax.patches, values, value_labels):
+            ax.text(bar.get_x() + bar.get_width() / 2, value + ymax * 0.025, label, ha="center", va="bottom", color=INK, fontsize=fontsize, fontweight="bold")
+        fig.tight_layout(pad=0.8)
+        fig.savefig(OUT / filename, format="svg", facecolor=PAPER, metadata={"Date": None})
+        plt.close(fig)
 
 
 horizontal(
@@ -99,32 +117,22 @@ horizontal(
     accent_index=(0, 1),
 )
 
-horizontal(
+column(
     "decade-costs.svg",
-    ["1970s", "1981–90", "1991–2000", "2001–10", "2011–20", "2021–23"],
+    ["1970s", "1981–\n90", "1991–\n2000", "2001–\n10", "2011–\n20", "2021–\n23"],
     [65, 78, 82, 145, 195, 235],
     ["≈$65B", "≈$78B", "≈$82B", "≈$145B", "≈$195B", "≈$235B"],
-    260,
+    280,
     accent_index=(5,),
-    top_first=True,
-    height=3.2,
-    width=6,
-    fontsize=14,
-    adaptive_text=True,
 )
 
-horizontal(
+column(
     "hazard-losses.svg",
-    ["Storms", "Floods", "Earthquakes", "Droughts", "Extreme heat"],
+    ["Storms", "Floods", "Earth-\nquakes", "Droughts", "Extreme\nheat"],
     [2900, 1500, 1590, 307, 75],
     ["$2,900B", "$1,500B", "$1,590B", "$307B", "$75B"],
-    3100,
+    3400,
     accent_index=(0,),
-    top_first=True,
-    height=3.2,
-    width=6,
-    fontsize=14,
-    adaptive_text=True,
 )
 
 fig, ax = plt.subplots(figsize=(7, 2.8))
