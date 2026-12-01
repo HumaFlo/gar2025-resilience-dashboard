@@ -60,11 +60,11 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-8 max-w-3xl">
-      <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--rust-ink)]">
+      <p className="brief-label mb-2 text-[var(--rust-ink)]">
         {eyebrow}
       </p>
       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
-      <p className="mt-3 max-w-[62ch] text-sm leading-6 text-muted-foreground sm:text-base">
+      <p className="brief-body mt-3 max-w-[62ch] text-muted-foreground">
         {description}
       </p>
     </div>
@@ -89,12 +89,12 @@ function RateBars({
   return (
     <figure aria-label={title} className="min-w-0 border-t-2 border-foreground pt-4">
       <h3 className="text-base font-semibold">{title}</h3>
-      <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
+      <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>
       <ol className="mt-6 space-y-3">
         {rates.map(([label, value]) => (
-          <li key={label} className="grid grid-cols-[minmax(6.5rem,8rem)_1fr_3.5rem] items-center gap-2 sm:grid-cols-[minmax(7rem,9rem)_1fr_3.5rem]">
+          <li key={label} className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_3.75rem] items-center gap-2 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3.75rem]">
             <span
-              className={`truncate text-xs sm:text-sm ${
+              className={`break-words text-sm leading-5 ${
                 label === "Timor-Leste" ? "font-semibold text-[var(--rust-ink)]" : ""
               }`}
             >
@@ -120,16 +120,16 @@ function RateBars({
                 style={{ width: `${(value / max) * 100}%` }}
               />
             </span>
-            <span className="text-right font-mono text-xs tabular-nums">{value.toFixed(1)}%</span>
+            <span className="text-right font-mono text-sm tabular-nums">{value.toFixed(1)}%</span>
           </li>
         ))}
       </ol>
       {nationalAverage !== undefined && (
-        <p className="mt-4 text-xs text-muted-foreground">
+        <p className="mt-4 text-sm text-muted-foreground">
           Dashed line: national average, {nationalAverage}%.
         </p>
       )}
-      <figcaption className="mt-5 border-t border-border pt-4 font-mono text-[10.5px] leading-5 text-muted-foreground">
+      <figcaption className="mt-5 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
         {source}
       </figcaption>
     </figure>
@@ -138,7 +138,7 @@ function RateBars({
 
 export function StuntingBrief() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="gar-brief min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto max-w-[1180px] px-5 pb-12 pt-5 sm:px-8 sm:pb-16">
           <Link
@@ -149,32 +149,32 @@ export function StuntingBrief() {
           </Link>
           <div className="mt-10 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--rust-ink)]">
+              <p className="brief-label mb-4 text-[var(--rust-ink)]">
                 Timor-Leste · Child nutrition brief
               </p>
               <div className="mb-5 h-0.5 w-16 bg-foreground" />
               <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                 Childhood stunting in Timor-Leste
               </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
+              <p className="mt-5 max-w-2xl text-xl leading-7 text-muted-foreground">
                 Nearly half of under-fives are stunted. Nine years of national effort brought a
                 drop of 0.7 points.
               </p>
-              <p className="mt-5 font-mono text-[10.5px] leading-5 text-muted-foreground">
+              <p className="mt-5 text-sm leading-6 text-muted-foreground">
                 TLDHS 2025–26, TL-FNS 2020, JME 2025, World Bank costing 2024. Compiled October
                 2026.
               </p>
             </div>
             <div className="border-t-2 border-[var(--rust)] pt-5 sm:pt-7">
-              <p className="text-6xl font-semibold tracking-tight tabular-nums text-[var(--rust)] sm:text-7xl">
+              <p className="brief-figure text-6xl text-[var(--rust)] sm:text-7xl">
                 44.9%
               </p>
               <p className="mt-2 text-lg font-semibold">of children under five are stunted</p>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              <p className="brief-body mt-3 text-muted-foreground">
                 About 70,000 children; 16.5% of them severely. The rate is the second highest in
                 Southeast Asia.
               </p>
-              <p className="mt-4 font-mono text-[10.5px] leading-5 text-muted-foreground">
+              <p className="mt-4 text-sm leading-6 text-muted-foreground">
                 TLDHS 2025–26 Key Indicators Report; JME 2024
               </p>
             </div>
@@ -191,7 +191,7 @@ export function StuntingBrief() {
             <a
               key={id}
               href={`#${id}`}
-              className="inline-flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-xs font-medium text-muted-foreground hover:border-[var(--rust)] hover:text-foreground"
+              className="inline-flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground hover:border-[var(--rust)] hover:text-foreground"
             >
               {label}
             </a>
@@ -207,7 +207,7 @@ export function StuntingBrief() {
               title="Child stunting and malnutrition in Timor-Leste: key statistics"
               description="Every figure carries its survey year. Highlighted tiles are moving the wrong way."
             />
-            <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
+            <div className="brief-stat-grid grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
               {[
                 ["Severe stunting", "16.5%", "of all under-fives; stunting overall is 44.9%", "TLDHS 2025–26"],
                 ["Children affected", "≈70,000", "of roughly 157,000 under-fives nationwide", "JME 2024; UNICEF"],
@@ -222,14 +222,14 @@ export function StuntingBrief() {
                     highlighted ? "border-[var(--rust)]" : "border-foreground"
                   }`}
                 >
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="brief-label text-muted-foreground">
                     {label}
                   </p>
-                  <p className="my-2 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+                  <p className="brief-figure my-2 text-3xl sm:text-4xl">
                     {value}
                   </p>
-                  <p className="text-xs leading-5 text-muted-foreground">{context}</p>
-                  <p className="mt-2 font-mono text-[10px] leading-4 text-muted-foreground">{source}</p>
+                  <p className="text-sm leading-5 text-muted-foreground">{context}</p>
+                  <p className="mt-2 text-sm leading-5 text-muted-foreground">{source}</p>
                 </article>
               ))}
             </div>
@@ -245,12 +245,12 @@ export function StuntingBrief() {
             />
             <div className="grid gap-8 lg:grid-cols-[1.8fr_1fr]">
               <figure className="min-w-0 border-t-2 border-foreground pt-4">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" role="region" aria-label="Stunting prevalence chart, horizontally scrollable" tabIndex={0}>
                   <svg
                     viewBox="0 0 720 292"
                     role="img"
                     aria-labelledby="trend-chart-title trend-chart-description"
-                    className="min-w-[600px] w-full sm:min-w-0"
+                    className="min-w-[720px] w-full"
                   >
                   <title id="trend-chart-title">Stunting prevalence over time</title>
                   <desc id="trend-chart-description">
@@ -264,7 +264,7 @@ export function StuntingBrief() {
                     <line x1="40" y1="135" x2="700" y2="135" />
                     <line x1="40" y1="193" x2="700" y2="193" />
                   </g>
-                  <g fill="currentColor" className="font-mono text-[11px] text-muted-foreground">
+                  <g fill="currentColor" className="font-mono text-xs text-muted-foreground">
                     <text x="32" y="24" textAnchor="end">60</text>
                     <text x="32" y="82" textAnchor="end">50</text>
                     <text x="32" y="139" textAnchor="end">40</text>
@@ -315,24 +315,24 @@ export function StuntingBrief() {
                   <circle cx="700" cy="221" r="4" fill="var(--rust)">
                     <title>PANKOS target: below 25% by 2030</title>
                   </circle>
-                  <text x="217" y="20" textAnchor="middle" fill="currentColor" className="font-mono text-[11px]">58.1%</text>
-                  <text x="294" y="94" textAnchor="middle" fill="currentColor" className="font-mono text-[11px]">50.2%</text>
-                  <text x="365" y="123" textAnchor="middle" fill="currentColor" className="font-mono text-[11px]">45.6%</text>
-                  <text x="459" y="84" textAnchor="middle" fill="currentColor" className="font-mono text-[11px]">47.1%</text>
-                  <text x="600" y="93" textAnchor="middle" fill="var(--rust-ink)" className="font-mono text-[11px] font-semibold">44.9%</text>
-                  <text x="700" y="240" textAnchor="end" fill="var(--rust-ink)" className="font-mono text-[11px]">below 25% by 2030</text>
-                  <text x="692" y="99" textAnchor="end" fill="currentColor" className="font-mono text-[11px] text-muted-foreground">at recent pace</text>
+                  <text x="217" y="20" textAnchor="middle" fill="currentColor" className="font-mono text-xs">58.1%</text>
+                  <text x="294" y="94" textAnchor="middle" fill="currentColor" className="font-mono text-xs">50.2%</text>
+                  <text x="365" y="123" textAnchor="middle" fill="currentColor" className="font-mono text-xs">45.6%</text>
+                  <text x="459" y="84" textAnchor="middle" fill="currentColor" className="font-mono text-xs">47.1%</text>
+                  <text x="600" y="93" textAnchor="middle" fill="var(--rust-ink)" className="font-mono text-xs font-semibold">44.9%</text>
+                  <text x="700" y="240" textAnchor="end" fill="var(--rust-ink)" className="font-mono text-xs">below 25% by 2030</text>
+                  <text x="692" y="99" textAnchor="end" fill="currentColor" className="font-mono text-xs text-muted-foreground">at recent pace</text>
                   </svg>
                 </div>
                 <ol className="mt-4 grid gap-x-5 gap-y-2 border-t border-border/60 pt-4 sm:grid-cols-2">
                   {surveyHistory.map(({ year, value }) => (
-                    <li key={year} className="flex justify-between gap-3 text-xs">
+                    <li key={year} className="flex justify-between gap-3 text-sm">
                       <span className="text-muted-foreground">{year}</span>
                       <span className="font-mono tabular-nums">{value}%</span>
                     </li>
                   ))}
                 </ol>
-                <figcaption className="mt-4 text-xs leading-5 text-muted-foreground">
+                <figcaption className="mt-4 text-sm leading-6 text-muted-foreground">
                   Stunting prevalence, children under five (%), height-for-age below −2 SD of the WHO
                   median; axis truncated at 20%. Dotted grey: continuing at the 2016–2025 pace of
                   about 0.1 points a year. Dashed rust: path to the PANKOS target, which the World
@@ -347,9 +347,9 @@ export function StuntingBrief() {
                   ["25.5%", "of under-five deaths in 2013 attributed to undernutrition, the country's leading risk factor.", "IHME via World Bank"],
                 ].map(([stat, description, source]) => (
                   <div key={stat} className="border-b border-border/60 pb-4 last:border-0">
-                    <p className="text-xl font-semibold tabular-nums">{stat}</p>
-                    <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>
-                    <p className="mt-2 text-[10px] text-muted-foreground">{source}</p>
+                    <p className="brief-figure text-xl">{stat}</p>
+                    <p className="brief-body mt-1 text-muted-foreground">{description}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">{source}</p>
                   </div>
                 ))}
               </aside>
@@ -381,7 +381,7 @@ export function StuntingBrief() {
                 description="Stunting prevalence under five (%); dashed line marks the national average."
               />
             </div>
-            <p className="mt-6 max-w-4xl text-sm leading-6 text-muted-foreground">
+            <p className="brief-body mt-6 max-w-[75ch] text-muted-foreground">
               Gradients run the same way everywhere: rural <strong className="text-foreground">47.6%</strong> vs
               urban <strong className="text-foreground">36.7%</strong>; poorest wealth quintile{" "}
               <strong className="text-foreground">56.5%</strong> vs richest{" "}
@@ -426,12 +426,12 @@ export function StuntingBrief() {
                 },
               ].map(({ tier, items }) => (
                 <article key={tier} className="border-t-2 border-foreground pt-4">
-                  <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--rust-ink)]">
+                  <h3 className="brief-label mb-4 text-[var(--rust-ink)]">
                     {tier}
                   </h3>
                   <ul className="space-y-4">
                     {items.map(([label, detail]) => (
-                      <li key={label} className="text-sm leading-6 text-muted-foreground">
+                      <li key={label} className="brief-body text-muted-foreground">
                         <strong className="text-foreground">{label}</strong> {detail}
                       </li>
                     ))}
@@ -459,17 +459,17 @@ export function StuntingBrief() {
                     ["Feeding counselling.", "Exclusive breastfeeding has sat near 50–55% for fifteen years; dietary diversity collapsed to 19.1%."],
                     ["The Lancet core package", "at 90% coverage would avert about 20% of stunting and 15% of under-five deaths."],
                   ].map(([title, detail]) => (
-                    <li key={title} className="text-sm leading-6 text-muted-foreground">
+                    <li key={title} className="brief-body text-muted-foreground">
                       <strong className="text-foreground">{title}</strong> {detail}
                     </li>
                   ))}
                 </ul>
               </div>
               <aside className="border-t-2 border-[var(--rust)] pt-5 sm:pt-7">
-                <p className="text-4xl font-semibold tracking-tight tabular-nums text-[var(--rust)] sm:text-5xl">
+                <p className="brief-figure text-4xl text-[var(--rust)] sm:text-5xl">
                   $1 → $23
                 </p>
-                <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+                <p className="brief-body mt-3 max-w-lg text-muted-foreground">
                   return per dollar on full-scale nutrition action, World Bank Investment Framework
                   for Nutrition, 2024.
                 </p>
@@ -480,7 +480,7 @@ export function StuntingBrief() {
                     ["Cost of inaction:", "US$41M a year in lost economic activity, about 1% of GDP."],
                     ["Goal:", "stunting below 25% by 2030 under PANKOS, approved November 2025."],
                   ].map(([title, detail]) => (
-                    <li key={title} className="text-sm leading-6 text-muted-foreground">
+                    <li key={title} className="brief-body text-muted-foreground">
                       <strong className="text-foreground">{title}</strong> {detail}
                     </li>
                   ))}
@@ -493,13 +493,13 @@ export function StuntingBrief() {
         <section id="feedback" className="scroll-mt-28 border-t border-border py-12 sm:py-14">
           <div className="mx-auto grid max-w-[1180px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--rust-ink)]">
+              <p className="brief-label mb-2 text-[var(--rust-ink)]">
                 Help improve this brief
               </p>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 Was this brief useful?
               </h2>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              <p className="brief-body mt-3 text-muted-foreground">
                 Share a short, anonymous response. Feedback is sent only when a secure form
                 endpoint has been configured; it is never saved in this browser.
               </p>
@@ -512,7 +512,7 @@ export function StuntingBrief() {
       </main>
 
       <footer className="border-t border-border py-7">
-        <div className="mx-auto max-w-[1180px] space-y-3 px-5 font-mono text-[10.5px] leading-5 text-muted-foreground sm:px-8">
+        <div className="mx-auto max-w-[1180px] space-y-3 px-5 text-sm leading-6 text-muted-foreground sm:px-8">
           <p>
             Compiled October 2026 from “Childhood Stunting in Timor-Leste: Comprehensive Problem
             Identification” (fully referenced). Primary sources: TLDHS 2025–26 Key Indicators

@@ -107,29 +107,30 @@ function SpiralSystem() {
   };
 
   const petals = [
-    { n: 1, x: 300, y: 95, mobileX: 210, mobileY: 80, lines: ["risk-", "creation", "addiction"] },
-    { n: 2, x: 454, y: 365, mobileX: 340, mobileY: 280, lines: ["risk-", "transfer", "finance"] },
-    { n: 3, x: 146, y: 365, mobileX: 80, mobileY: 280, lines: ["response-", "repeat", "spiral"] },
+    { n: 1, x: 300, y: 100, mobileX: 210, mobileY: 86, lines: ["risk-", "creation", "addiction"] },
+    { n: 2, x: 466, y: 365, mobileX: 336, mobileY: 345, lines: ["risk-", "transfer", "finance"] },
+    { n: 3, x: 134, y: 365, mobileX: 84, mobileY: 345, lines: ["response-", "repeat", "spiral"] },
   ];
   const flows = [
-    { n: 1, d: "M329 174 C380 183 417 224 422 276", mobile: "M247 136 C280 147 304 174 311 210" },
-    { n: 2, d: "M387 413 C338 449 262 449 213 413", mobile: "M280 319 C240 343 180 343 140 319" },
-    { n: 3, d: "M178 276 C183 224 220 183 271 174", mobile: "M109 210 C116 174 140 147 173 136" },
+    { n: 1, d: "M329 174 C380 183 425 224 432 286", mobile: "M256 146 C312 170 335 205 316 283" },
+    { n: 2, d: "M398 413 C338 449 262 449 202 413", mobile: "M280 388 C240 424 180 424 140 388" },
+    { n: 3, d: "M168 286 C175 224 220 183 271 174", mobile: "M104 283 C85 205 108 170 164 146" },
   ];
 
   const diagram = (mobile: boolean) => {
     const suffix = mobile ? "mobile" : "desktop";
     return (
-      <svg className={`gar-petals__diagram--${suffix}`} viewBox={mobile ? "0 0 420 360" : "0 0 600 500"} role="group" aria-labelledby={`spiral-title-${suffix} spiral-desc-${suffix}`}>
+      <svg className={`gar-petals__diagram--${suffix}`} viewBox={mobile ? "0 0 420 440" : "0 0 600 500"} role="group" aria-labelledby={`spiral-title-${suffix} spiral-desc-${suffix}`}>
         <title id={`spiral-title-${suffix}`}>Three spirals feed each other</title>
         <desc id={`spiral-desc-${suffix}`}>Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
         {flows.map((flow) => <path key={flow.n} d={mobile ? flow.mobile : flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} />)}
-        <text className="gar-petals__thesis" x={mobile ? 210 : 300} y={mobile ? 190 : 286} textAnchor="middle">
+        <text className="gar-petals__thesis" x={mobile ? 210 : 300} y={mobile ? 205 : 231} textAnchor="middle">
           <tspan x={mobile ? 210 : 300}>Three spirals</tspan><tspan x={mobile ? 210 : 300} dy={mobile ? 23 : 28}>feed each other</tspan>
         </text>
         {petals.map((petal) => {
           const x = mobile ? petal.mobileX : petal.x;
           const y = mobile ? petal.mobileY : petal.y;
+          const size = mobile ? 165 : 187;
           return (
             <g
               key={petal.n}
@@ -142,7 +143,7 @@ function SpiralSystem() {
               onClick={() => choose(petal.n)}
               onKeyDown={(e) => move(e, petal.n)}
             >
-              <circle cx={x} cy={y} r={mobile ? 75 : 85} />
+              <rect x={x - size / 2} y={y - size / 2} width={size} height={size} />
               <text className="gar-petals__number" x={x} y={y - 40} textAnchor="middle">{petal.n}</text>
               <text className="gar-petals__label" x={x} y={y - 9} textAnchor="middle">
                 {petal.lines.map((line, index) => <tspan key={line} x={x} dy={index ? 25 : 0}>{line}</tspan>)}
@@ -224,7 +225,7 @@ export default function Dashboard() {
             <p className="gar-hero__lede">Ledgers record $202B. GAR 2025 maps the rest, and why prevention pays.</p>
             <div className="gar-actions">
               <a className="gar-btn" href="#costs">See the true cost</a>
-              <Link className="gar-link" href="/atlas/">Open the risk atlas</Link>
+              <Link className="gar-link" href="/atlas/">Open the World Risk Atlas</Link>
             </div>
           </div>
           <figure className="gar-figure">
@@ -287,22 +288,31 @@ export default function Dashboard() {
             </div>
             <div>
               <h3 className="sub">The recorded bill on a $2.3T ruler</h3>
-              <div className="gar-scale" role="img" aria-label="A ruler from $0 to $2.3 trillion. Recorded losses of $202 billion sit near the start. A comparison marker, the euro crisis trigger, sits at about $300 billion. The true annual cost, $2.3 trillion, sits at the far end.">
-                <div className="gar-scale__axis">
-                  <span className="gar-scale__fill" style={{ width: pos(202) }} />
+              <div className="gar-scale-wrap">
+                <div className="gar-scale" role="img" aria-label="A ruler from $0 to $2.3 trillion. Recorded losses of $202 billion sit near the start. A comparison marker, the euro crisis trigger, sits at about $300 billion. The true annual cost, $2.3 trillion, sits at the far end.">
+                  <div className="gar-scale__axis" aria-hidden="true">
+                    <span className="gar-scale__fill" style={{ width: pos(202) }} />
+                    {Array.from({ length: 24 }, (_, index) => (
+                      <span
+                        key={index}
+                        className={`gar-scale__mark${index % 5 === 0 || index === 23 ? " is-major" : ""}`}
+                        style={{ left: pos(index * 100) }}
+                      />
+                    ))}
+                  </div>
+                  {SCALE.ticks.map((t) => (
+                    <span key={t.label} className="gar-scale__tick" style={{ left: pos(t.at) }}>{t.label}</span>
+                  ))}
+                  <span className="gar-scale__m" style={{ left: pos(202) }}>
+                    <span><b className="num">$202B</b>Recorded losses</span>
+                  </span>
+                  <span className="gar-scale__m gar-scale__m--cmp gar-scale__m--low" style={{ left: pos(300) }}>
+                    <span><b className="num">~$300B</b>Euro crisis trigger, for scale only</span>
+                  </span>
+                  <span className="gar-scale__m gar-scale__m--true gar-scale__m--end" style={{ left: "calc(100% - 1px)" }}>
+                    <span><b className="num">$2.3T</b>True annual cost</span>
+                  </span>
                 </div>
-                {SCALE.ticks.map((t) => (
-                  <span key={t.label} className="gar-scale__tick" style={{ left: pos(t.at) }}>{t.label}</span>
-                ))}
-                <span className="gar-scale__m" style={{ left: pos(202) }}>
-                  <span><b className="num">$202B</b>Recorded losses</span>
-                </span>
-                <span className="gar-scale__m gar-scale__m--cmp gar-scale__m--low" style={{ left: pos(300) }}>
-                  <span><b className="num">~$300B</b>Euro crisis trigger, for scale only</span>
-                </span>
-                <span className="gar-scale__m gar-scale__m--true gar-scale__m--end" style={{ left: "calc(100% - 1px)" }}>
-                  <span><b className="num">$2.3T</b>True annual cost</span>
-                </span>
               </div>
               <p className="note">The Greek debt that triggered the euro crisis was about $300B, a comparison for scale and not a GAR figure. The true annual cost is nearly eight times that, and 91% of it never reaches an official ledger.</p>
             </div>

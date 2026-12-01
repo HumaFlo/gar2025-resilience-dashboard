@@ -19,6 +19,8 @@ export default function ActionPlan() {
     });
 
   const goTo = (n: number) => {
+    const hash = `#area-${n}`;
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
     setOpen((s) => new Set(s).add(n));
     setTarget(n);
     requestAnimationFrame(() => {
@@ -30,7 +32,7 @@ export default function ActionPlan() {
 
   useEffect(() => {
     const sync = () => {
-      const m = /^#area-(\d)$/.exec(window.location.hash);
+      const m = /^#area-([1-6])$/.exec(window.location.hash);
       if (!m) return;
       const n = Number(m[1]);
       setOpen((s) => new Set(s).add(n));
@@ -87,7 +89,11 @@ export default function ActionPlan() {
               { n: 5, x: 560, y: 292, title: "Anticipate shocks;", line2: "reduce need" },
               { n: 6, x: 820, y: 165, title: "Leverage international", line2: "financial mechanisms" },
             ].map((node) => (
-              <a key={node.n} href={`#area-${node.n}`} onClick={(e) => { e.preventDefault(); goTo(node.n); }} aria-label={`${node.n}. ${ACTION_AREAS[node.n - 1].title}`}>
+              <a key={node.n} href={`#area-${node.n}`} onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                goTo(node.n);
+              }} aria-label={`${node.n}. ${ACTION_AREAS[node.n - 1].title}`}>
                 <rect className="gar-flow__node" x={node.x} y={node.y} width="200" height="100" />
                 <text className="gar-flow__n" x={node.x + 14} y={node.y + 23}>{String(node.n).padStart(2, "0")}</text>
                 <text className="gar-flow__title" x={node.x + 14} y={node.y + 55}><tspan x={node.x + 14}>{node.title}</tspan><tspan x={node.x + 14} dy="20">{node.line2}</tspan></text>
@@ -125,7 +131,7 @@ export default function ActionPlan() {
           </ul>
         </div>
         <div>
-          <h4 className="label" style={{ fontFamily: "var(--gar-font-head)", marginBottom: "0.4rem" }}>First moves</h4>
+          <h4 className="label" style={{ marginBottom: "0.4rem" }}>First moves</h4>
           <ol>
             {pb.moves.map((m) => <li key={m}>{m}</li>)}
           </ol>

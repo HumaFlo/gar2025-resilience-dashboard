@@ -12,6 +12,7 @@ export interface AtlasMetric {
   unit: string;
   description: string;
   source: string;
+  colorStops: readonly (readonly [number, string])[];
 }
 
 export interface AtlasCountry {
@@ -24,7 +25,7 @@ export interface AtlasCountry {
   mhews: number;
   floodFuture: number;
   region: string;
-  group: "G20" | "Other" | "SIDS" | "LDC" | "LLDC";
+  group: "G20" | "Other" | "SIDS" | "LDC" | "LLDC" | "OECD";
 }
 
 export const GROUPS = [
@@ -33,15 +34,35 @@ export const GROUPS = [
   { id: "LLDC", label: "LLDC" },
   { id: "SIDS", label: "SIDS" },
   { id: "G20", label: "G20" },
+  { id: "OECD", label: "OECD" },
+  { id: "Other", label: "Other" },
 ] as const;
 
-export const GROUP_NAMES: Record<string, string> = {
+export type AtlasGroupId = typeof GROUPS[number]["id"];
+
+export const GROUP_NAMES: Record<AtlasGroupId, string> = {
+  all: "All countries",
   LDC: "Least developed countries",
   LLDC: "Landlocked developing countries",
   SIDS: "Small island developing states",
   G20: "G20 economies",
+  OECD: "OECD member countries",
   Other: "Other mapped countries",
 };
+
+// OECD members in the atlas, as of GAR 2025; membership overlaps the source groups.
+// Source: https://www.oecd.org/en/about/members-partners.html
+const OECD_MEMBERS: ReadonlySet<string> = new Set([
+  "Australia", "Canada", "Chile", "Colombia", "France", "Germany", "Greece",
+  "Italy", "Japan", "Mexico", "New Zealand", "Poland", "South Korea", "Spain",
+  "Turkey", "United Kingdom", "United States of America",
+]);
+
+export function isInAtlasGroup(country: AtlasCountry, group: AtlasGroupId): boolean {
+  if (group === "all") return true;
+  if (group === "OECD") return country.group === group || OECD_MEMBERS.has(country.name);
+  return country.group === group;
+}
 
 /** Low values are the worst case for these metrics, so the ramp runs the other way. */
 export const INVERTED: ReadonlySet<AtlasMetricId> = new Set(["mhews"]);
@@ -74,6 +95,31 @@ export function rampAt(t: number): string {
   const b = hex(RAMP[i + 1]);
   const m = (k: number) => Math.round(a[k] + (b[k] - a[k]) * f);
   return `rgb(${m(0)}, ${m(1)}, ${m(2)})`;
+}
+
+export function colorFor(value: number, metric: AtlasMetric): string {
+  const stops = metric.colorStops;
+  if (value <= stops[0][0]) return stops[0][1];
+  if (value >= stops[stops.length - 1][0]) return stops[stops.length - 1][1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [start, startColor] = stops[i];
+    const [end, endColor] = stops[i + 1];
+    if (value >= start && value <= end) {
+      const a = hex(startColor);
+      const b = hex(endColor);
+      const fraction = (value - start) / (end - start);
+      const channel = (index: number) => Math.round(a[index] + (b[index] - a[index]) * fraction);
+      return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+
+export function gradientFor(metric: AtlasMetric): string {
+  const stops = metric.colorStops;
+  const min = stops[0][0];
+  const range = stops[stops.length - 1][0] - min;
+  return `linear-gradient(to right, ${stops.map(([value, color]) => `${color} ${((value - min) / range * 100).toFixed(1)}%`).join(", ")})`;
 }
 
 export function fmtVal(v: number, unit: string): string {

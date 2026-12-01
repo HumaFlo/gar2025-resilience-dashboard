@@ -130,7 +130,7 @@ export function StuntingFeedbackForm() {
                 onChange={() => setRating(value)}
               />
               <span className="text-base font-semibold">{value}</span>
-              <span className="text-[10px]">{label}</span>
+              <span className="text-sm">{label}</span>
             </label>
           ))}
         </div>
@@ -157,9 +157,9 @@ export function StuntingFeedbackForm() {
           aria-describedby="stunting-feedback-hint stunting-feedback-count"
           aria-invalid={status?.kind === "error" && message.trim().length < 10}
           placeholder="Missing numbers, wrong emphasis, layout problems, or questions about the data"
-          className="min-h-32 w-full resize-y border border-input bg-background px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[var(--rust-ink)] focus-visible:ring-offset-2"
+          className="min-h-32 w-full resize-y border border-input bg-background px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[var(--rust-ink)] focus-visible:ring-offset-2"
         />
-        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
           <p id="stunting-feedback-hint">
             Required. Enter 10–800 characters. Your response is sent securely to
             the configured feedback service and is not stored in this browser.

@@ -1,246 +1,392 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import data from "@/lib/atlas-data.json";
 import {
-  GEO_ALIAS,
   GROUPS,
   GROUP_NAMES,
   INVERTED,
-  MAP_BORDER,
-  MAP_INK,
-  MAP_LAND,
-  RAMP,
+  colorFor,
   domainOf,
   fmtDelta,
   fmtVal,
+  gradientFor,
   intensity,
-  rampAt,
+  isInAtlasGroup,
   type AtlasCountry,
+  type AtlasGroupId,
   type AtlasMetric,
   type AtlasMetricId,
 } from "@/lib/atlas-config";
+import AtlasGlobe, { type GlobeGeometry } from "./AtlasGlobe";
 
-const METRICS = data.metrics as unknown as AtlasMetric[];
-const COUNTRIES = data.countries as unknown as AtlasCountry[];
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const DOMAINS = Object.fromEntries(METRICS.map((metric) => [metric.id, domainOf(COUNTRIES, metric.id)])) as Record<AtlasMetricId, [number, number]>;
-type Status = "loading" | "ready" | "error";
-type SortKey = AtlasMetricId | "name" | "group";
-type Position = [number, number];
-type Polygon = Position[];
-type GeoFeature = {
-  type: "Feature";
-  properties: { name: string };
-  geometry: { type: "Polygon"; coordinates: Polygon[] } | { type: "MultiPolygon"; coordinates: Polygon[][] };
-};
-type MapCallout = { country: AtlasCountry; x: number; y: number; bx: number; by: number };
-
-const CALLOUT_WIDTH = 146;
-const CALLOUT_HEIGHT = 24;
-const CALLOUT_GAP = 4;
-
-function polygons(f: GeoFeature): Polygon[][] {
-  return f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-}
-
-function project([lon, lat]: Position): Position {
-  return [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
-}
-
-function placeCallouts(countries: readonly AtlasCountry[]): MapCallout[] {
-  const placed: MapCallout[] = [];
-  countries.forEach((country, i) => {
-    const [x, y] = project(country.coords);
-    const bx = Math.min(840, Math.max(14, x - 68));
-    const preferred = Math.min(464, Math.max(12, y - 39 - (i % 2) * 9));
-    const candidates = [
-      preferred, 12, 464, y - CALLOUT_HEIGHT - CALLOUT_GAP, y + CALLOUT_GAP,
-      ...placed.flatMap((p) => [p.by - CALLOUT_HEIGHT - CALLOUT_GAP, p.by + CALLOUT_HEIGHT + CALLOUT_GAP]),
-    ].sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
-    const by = candidates.find((candidate) =>
-      candidate >= 12 && candidate <= 464 &&
-      (candidate + CALLOUT_HEIGHT + CALLOUT_GAP <= y || candidate >= y + CALLOUT_GAP) &&
-      placed.every((p) =>
-        bx + CALLOUT_WIDTH + CALLOUT_GAP <= p.bx || p.bx + CALLOUT_WIDTH + CALLOUT_GAP <= bx ||
-        candidate + CALLOUT_HEIGHT + CALLOUT_GAP <= p.by || p.by + CALLOUT_HEIGHT + CALLOUT_GAP <= candidate));
-    if (by === undefined) throw new Error(`Could not place map label for ${country.name}`);
-    placed.push({ country, x, y, bx, by });
+const METRIC_IDS: readonly AtlasMetricId[] = ["directLosses", "pctGDP", "mortality", "affected", "mhews", "floodFuture"];
+const METRICS: AtlasMetric[] = data.metrics.map((metric) => {
+  const id = METRIC_IDS.find((candidate) => candidate === metric.id);
+  if (!id) throw new Error(`Unknown atlas metric: ${metric.id}`);
+  const colorStops: [number, string][] = metric.colorStops.map(([value, color]) => {
+    if (typeof value !== "number" || !Number.isFinite(value) || typeof color !== "string" || !/^#[\da-f]{6}$/i.test(color)) {
+      throw new Error(`Invalid color scale for ${metric.id}`);
+    }
+    return [value, color];
   });
-  return placed;
+  if (colorStops.length < 2 || colorStops.some(([value], index) => index > 0 && value <= colorStops[index - 1][0])) {
+    throw new Error(`Invalid color scale for ${metric.id}`);
+  }
+  return { ...metric, id, colorStops };
+});
+const COUNTRIES: AtlasCountry[] = data.countries.map((country) => {
+  const group = GROUPS.find((candidate) => candidate.id === country.group)?.id;
+  if (!group || group === "all" || country.coords.length !== 2) throw new Error(`Invalid atlas country: ${country.name}`);
+  return { ...country, group, coords: [country.coords[0], country.coords[1]] };
+});
+const DOMAINS = Object.fromEntries(METRICS.map((metric) => [metric.id, domainOf(COUNTRIES, metric.id)])) as Record<AtlasMetricId, [number, number]>;
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const METRIC_LABELS: Record<AtlasMetricId, string> = {
+  directLosses: "Direct losses",
+  pctGDP: "% of GDP",
+  mortality: "Mortality / 100k",
+  affected: "Affected / 100k",
+  mhews: "MHEWS coverage",
+  floodFuture: "Flood Δ 2050",
+};
+
+type Group = AtlasGroupId;
+type Status = "idle" | "loading" | "ready" | "error";
+type SortKey = AtlasMetricId | "name" | "group";
+type Sort = { key: SortKey; dir: 1 | -1 };
+
+const GROUP_COUNTS = Object.fromEntries(
+  GROUPS.map(({ id }) => [id, COUNTRIES.filter((country) => isInAtlasGroup(country, id)).length]),
+) as Record<Group, number>;
+
+function isGlobeGeometry(value: unknown): value is GlobeGeometry {
+  return Array.isArray(value) && value.length > 0 && value.every((feature) =>
+    Array.isArray(feature) && feature.length === 2 && typeof feature[0] === "string" &&
+    Array.isArray(feature[1]) && feature[1].every((ring: unknown) =>
+      Array.isArray(ring) && ring.length >= 6 && ring.length % 2 === 0 &&
+      ring.every((coordinate: unknown) => typeof coordinate === "number" && Number.isFinite(coordinate)),
+    ),
+  );
 }
 
-function pathFor(rings: Polygon[]): string {
-  return rings.map((ring) => ring.map((point, i) => {
-    const [x, y] = project(point);
-    return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ") + "Z").join(" ");
-}
+function CountryTable({ rows, selectedName, sort, onSort, onSelect }: {
+  rows: readonly AtlasCountry[];
+  selectedName?: string;
+  sort?: Sort;
+  onSort?: (key: SortKey) => void;
+  onSelect?: (country: AtlasCountry) => void;
+}) {
+  const ariaSort = (key: SortKey) => {
+    if (sort?.key !== key) return undefined;
+    return sort.dir === 1 ? "ascending" as const : "descending" as const;
+  };
+  const heatStyle = (country: AtlasCountry, key: AtlasMetricId) =>
+    ({ "--heat": `${4 + Math.round(intensity(country[key], key, DOMAINS[key]) * 24)}%` } as CSSProperties);
+  const columns: [SortKey, string][] = [
+    ["name", "Country"], ["group", "Group"], ["directLosses", "Direct losses ($B/yr)"],
+    ["pctGDP", "% of GDP"], ["mortality", "Mortality /100k"], ["affected", "Affected /100k"],
+    ["mhews", "MHEWS %"], ["floodFuture", "Flood Δ 2050"],
+  ];
 
-function countryForFeature(name: string): AtlasCountry | undefined {
-  return COUNTRIES.find((c) => (GEO_ALIAS[c.name] ?? c.name) === name);
+  return (
+    <div className="gar-tablewrap" tabIndex={0} role="region" aria-label="Country data table, scrollable">
+      <table>
+        <caption className="sr">Country-level resilience indicators</caption>
+        <thead><tr>{columns.map(([key, label]) => (
+          <th key={key} scope="col" aria-sort={ariaSort(key)} className={key === "name" || key === "group" ? undefined : "r"}>
+            {onSort ? <button type="button" className="gar-sortbtn" onClick={() => onSort(key)}>{label}{ariaSort(key) ? ariaSort(key) === "ascending" ? " ↑" : " ↓" : ""}</button> : label}
+          </th>
+        ))}</tr></thead>
+        <tbody>{rows.map((item) => (
+          <tr key={item.name} className={selectedName === item.name ? "is-selected" : undefined}>
+            <th scope="row">{onSelect ? <button type="button" className="gar-countrylink" onClick={() => onSelect(item)}>{item.name}</button> : item.name}</th>
+            <td>{item.group}</td>
+            <td className="num r" data-heat style={heatStyle(item, "directLosses")}>{fmtVal(item.directLosses, "$B / yr")}</td>
+            <td className="num r" data-heat style={heatStyle(item, "pctGDP")}>{fmtVal(item.pctGDP, "%")}</td>
+            <td className="num r" data-heat style={heatStyle(item, "mortality")}>{item.mortality.toFixed(2)}</td>
+            <td className="num r" data-heat style={heatStyle(item, "affected")}>{item.affected.toLocaleString("en-US")}</td>
+            <td className="num r" data-heat style={heatStyle(item, "mhews")}>{item.mhews}%</td>
+            <td className="num r" data-heat style={heatStyle(item, "floodFuture")}>{fmtDelta(item.floodFuture)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
 }
 
 export default function Atlas() {
   const [metricId, setMetricId] = useState<AtlasMetricId>("directLosses");
-  const [group, setGroup] = useState("all");
-  const [status, setStatus] = useState<Status>("loading");
+  const [group, setGroup] = useState<Group>("all");
+  const [expandedGroup, setExpandedGroup] = useState<Group | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
   const [attempt, setAttempt] = useState(0);
-  const [features, setFeatures] = useState<GeoFeature[]>([]);
-  const [selectedName, setSelectedName] = useState("United States of America");
+  const [geometry, setGeometry] = useState<GlobeGeometry>([]);
+  const [rotating, setRotating] = useState(false);
+  const [resetToken, setResetToken] = useState(0);
+  const [target, setTarget] = useState<{ country: AtlasCountry } | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
+  const [sort, setSort] = useState<Sort | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const metric = METRICS.find((m) => m.id === metricId) ?? METRICS[0];
-  const list = useMemo(() => group === "all" ? COUNTRIES : COUNTRIES.filter((c) => c.group === group), [group]);
-  const selected = COUNTRIES.find((c) => c.name === selectedName) ?? list[0] ?? COUNTRIES[0];
-  const domain = useMemo(() => domainOf(COUNTRIES, metricId), [metricId]);
+  const metric = METRICS.find((item) => item.id === metricId)!;
+  const list = useMemo(() => COUNTRIES.filter((country) => isInAtlasGroup(country, group)), [group]);
   const inverted = INVERTED.has(metricId);
-
-  const counts = useMemo(() => {
-    const out: Record<string, number> = { all: COUNTRIES.length };
-    for (const c of COUNTRIES) out[c.group] = (out[c.group] ?? 0) + 1;
-    return out;
-  }, []);
-
-  const stats = useMemo(() => ({
-    mapped: list.length,
-    vulnerable: list.filter((c) => ["LDC", "LLDC", "SIDS"].includes(c.group)).length,
-    lowMhews: list.filter((c) => c.mhews < 50).length,
-    flood: list.filter((c) => c.floodFuture > 30).length,
-  }), [list]);
-
   const ranked = useMemo(() => [...list]
     .sort((a, b) => inverted ? a[metricId] - b[metricId] : b[metricId] - a[metricId])
     .slice(0, 5), [list, metricId, inverted]);
-  const callouts = useMemo(() => placeCallouts(ranked), [ranked]);
-
+  const stats = useMemo(() => ({
+    mapped: list.length,
+    vulnerable: list.filter((country) => ["LDC", "LLDC", "SIDS"].includes(country.group)).length,
+    lowMhews: list.filter((country) => country.mhews < 50).length,
+    flood: list.filter((country) => country.floodFuture > 30).length,
+  }), [list]);
   const rows = useMemo(() => {
-    const searched = query.trim()
-      ? list.filter((c) => `${c.name} ${c.region} ${c.group}`.toLowerCase().includes(query.toLowerCase()))
+    const search = query.trim().toLowerCase();
+    const searched = search
+      ? list.filter((country) => `${country.name} ${country.region} ${country.group}`.toLowerCase().includes(search))
       : list;
     const key: SortKey = sort?.key ?? metricId;
-    const dir = sort?.dir ?? (inverted ? 1 : -1);
+    const direction = sort?.dir ?? (inverted ? 1 : -1);
     return [...searched].sort((a, b) => {
-      const x = a[key]; const y = b[key];
-      return (typeof x === "string" ? x.localeCompare(y as string) : (x as number) - (y as number)) * dir;
+      const x = a[key];
+      const y = b[key];
+      if (typeof x === "string" && typeof y === "string") return x.localeCompare(y) * direction;
+      if (typeof x === "number" && typeof y === "number") return (x - y) * direction;
+      throw new Error(`Cannot sort atlas data by ${key}`);
     });
   }, [list, query, sort, metricId, inverted]);
+  const countryNames = useMemo(() => [...rows].sort((a, b) => a.name.localeCompare(b.name)), [rows]);
 
   useEffect(() => {
-    let live = true;
-    queueMicrotask(() => { if (live) setStatus("loading"); });
-    fetch(`${BASE}/geo/world.json`)
-      .then((res) => { if (!res.ok) throw new Error(`Map data returned ${res.status}`); return res.json(); })
-      .then((geo: { features: GeoFeature[] }) => { if (live) { setFeatures(geo.features); setStatus("ready"); } })
-      .catch((err) => { console.error("Risk atlas geometry failed to load", err); if (live) setStatus("error"); });
-    return () => { live = false; };
+    const controller = new AbortController();
+    queueMicrotask(() => { if (!controller.signal.aborted) setStatus("loading"); });
+    fetch(`${BASE}/geo/atlas-globe.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Globe data returned ${response.status}`);
+        return response.json() as Promise<unknown>;
+      })
+      .then((value) => {
+        if (!isGlobeGeometry(value)) throw new Error("Globe data has an invalid format");
+        if (!controller.signal.aborted) { setGeometry(value); setStatus("ready"); }
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error("World Risk Atlas geometry failed to load", error);
+        setStatus("error");
+      });
+    return () => controller.abort();
   }, [attempt]);
 
-  const sortBy = (key: SortKey) => setSort((s) =>
-    s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "name" || key === "group" ? 1 : -1 });
-  const ariaSort = (key: SortKey) => {
-    const k = sort?.key ?? metricId;
-    if (k !== key) return undefined;
-    return (sort?.dir ?? (inverted ? 1 : -1)) === 1 ? "ascending" as const : "descending" as const;
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setRotating(!media.matches);
+    queueMicrotask(sync);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (profileOpen && !dialog.open) dialog.showModal();
+    else if (!profileOpen && dialog.open) dialog.close();
+  }, [profileOpen]);
+
+  const selectCountry = useCallback((country: AtlasCountry) => {
+    setTarget({ country });
+    setProfileOpen(true);
+  }, []);
+  const selectGroup = (next: Group) => {
+    setGroup(next);
+    if (expandedGroup !== null) {
+      setExpandedGroup(next);
+      if (next !== group) setQuery("");
+    }
   };
-  const heatStyle = (country: AtlasCountry, key: AtlasMetricId) =>
-    ({ "--heat": `${4 + Math.round(intensity(country[key], key, DOMAINS[key]) * 24)}%` } as CSSProperties);
-  const selectedColor = rampAt(intensity(selected[metricId], metricId, domain));
-  const gradient = `linear-gradient(to right, ${(inverted ? [...RAMP].reverse() : RAMP).join(", ")})`;
+  const toggleGroup = (next: Group) => {
+    if (expandedGroup === next) {
+      setExpandedGroup(null);
+      return;
+    }
+    setGroup(next);
+    setExpandedGroup(next);
+    setQuery("");
+    setSort(null);
+  };
+  const sortBy = (key: SortKey) => setSort((current) => {
+    const currentKey = current?.key ?? metricId;
+    const currentDirection = current?.dir ?? (inverted ? 1 : -1);
+    return currentKey === key
+      ? { key, dir: currentDirection === 1 ? -1 : 1 }
+      : { key, dir: key === "name" || key === "group" ? 1 : -1 };
+  });
+  const firstStop = metric.colorStops[0][0];
+  const lastStop = metric.colorStops[metric.colorStops.length - 1][0];
+  const rankedMaximum = Math.max(...ranked.map((country) => country[metricId]), 0.001);
+  const country = target?.country;
 
   return (
     <div className="gar-atlas">
       <div className="wrap">
-        <div className="gar-atlas__intro">
-          <div>
-            <h1>Where losses and protection gaps concentrate</h1>
-          </div>
-          <p className="gar-atlas__lede">Sixty-two countries, one comparable view. Choose a measure, narrow the country group, then select a country to inspect its complete profile.</p>
-        </div>
+        <header className="gar-atlas__intro">
+          <div className="gar-atlas__chapter"><b>08</b><span>World Risk Atlas</span></div>
+          <h1>Explore risk and resilience across 62 countries</h1>
+          <p>Country color shows the selected indicator; spike height shows its magnitude. Hover a country or spike for a preview, or select it to open the full profile. Drag the globe to rotate it; the ranking lists the same data.</p>
+        </header>
 
-        <div className="gar-controls">
-          <div className="gar-controls__sets">
-            <fieldset><legend>Measure</legend><div className="gar-seg">
-              {METRICS.map((m) => <label key={m.id}><input type="radio" name="metric" value={m.id} checked={metricId === m.id} onChange={() => { setMetricId(m.id); setSort(null); }} /><span>{m.shortLabel}</span></label>)}
-            </div></fieldset>
-            <fieldset><legend>Country group</legend><div className="gar-seg">
-              {GROUPS.map((g) => <label key={g.id}><input type="radio" name="group" value={g.id} checked={group === g.id} onChange={() => {
-                setGroup(g.id);
-                if (g.id !== "all" && selected.group !== g.id) setSelectedName(COUNTRIES.find((c) => c.group === g.id)?.name ?? selectedName);
-              }} /><span>{g.label}<small>{counts[g.id] ?? 0}</small></span></label>)}
-            </div></fieldset>
-          </div>
-          <label className="gar-search"><span>Find a country</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search 62 countries" /></label>
-        </div>
-
-        <ul className="gar-stats" aria-label={`Summary for ${group === "all" ? "all countries" : GROUP_NAMES[group]}`}>
-          <li><span className="label">Countries shown</span><span className="v num">{stats.mapped}</span></li>
-          <li><span className="label">LDC, LLDC or SIDS</span><span className="v num">{stats.vulnerable}</span></li>
-          <li><span className="label">Early warning below 50%</span><span className="v num">{stats.lowMhews}</span></li>
-          <li><span className="label">Flood risk up over 30%</span><span className="v num">{stats.flood}</span></li>
-        </ul>
-
-        <div className="gar-atlas__main">
-          <section className="gar-map" aria-labelledby="map-title">
-            <header className="gar-map__head"><h2 id="map-title">{metric.shortLabel}</h2><span>{list.length} of 62 mapped</span></header>
-            <div className="gar-map__stage">
-              {status === "loading" && <div className="gar-map__state" role="status"><span className="gar-spin" aria-hidden="true" /><p>Loading world geometry.</p></div>}
-              {status === "error" && <div className="gar-map__state" role="alert"><strong>The map did not load</strong><p>The complete country table remains available below.</p><button type="button" className="gar-btn" onClick={() => setAttempt((a) => a + 1)}>Try again</button></div>}
-              {status === "ready" && <svg className="gar-map__svg" viewBox="0 0 1000 500" role="img" aria-label={`Flat world map of ${metric.shortLabel}. Select countries from the ranked list or table for details.`}>
-                <defs><filter id="gar-map-halo" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3" floodColor={MAP_INK} floodOpacity="0.7" /></filter></defs>
-                <rect width="1000" height="500" fill="transparent" />
-                {features.map((f, index) => {
-                  const country = countryForFeature(f.properties.name);
-                  const active = country && list.some((c) => c.name === country.name);
-                  const isSelected = active && country.name === selected.name;
-                  return <path key={f.properties.name || `feature-${index}`} d={polygons(f).map(pathFor).join(" ")} fill={active ? rampAt(intensity(country[metricId], metricId, domain)) : MAP_LAND} stroke={isSelected ? MAP_INK : MAP_BORDER} strokeWidth={isSelected ? 2.5 : 0.55} className={`${active ? "is-mapped" : ""}${isSelected ? " is-selected-country" : ""}`} onClick={active ? () => setSelectedName(country.name) : undefined}><title>{country ? `${country.name}: ${fmtVal(country[metricId], metric.unit)}` : f.properties.name}</title></path>;
-                })}
-                <g className="gar-map__overlay" aria-hidden="true">
-                  {list.map((c) => {
-                    const [x, y] = project(c.coords);
-                    const h = 5 + intensity(c[metricId], metricId, domain) * 34;
-                    return <g key={c.name} className="is-marker" onClick={() => setSelectedName(c.name)}>
-                      <line x1={x} y1={y + 1} x2={x} y2={y - h} stroke={c.name === selected.name ? MAP_INK : MAP_BORDER} strokeWidth={c.name === selected.name ? 2 : 1} />
-                      <rect x={x - 1.6} y={y - h} width={3.2} height={h} fill={c.name === selected.name ? MAP_INK : rampAt(intensity(c[metricId], metricId, domain))} stroke={MAP_INK} strokeWidth={0.45} />
-                    </g>;
-                  })}
-                  {callouts.map(({ country: c, x, y, bx, by }) =>
-                    <line key={`${c.name}-leader`} className="gar-map__callout" x1={x} y1={y} x2={Math.min(bx + CALLOUT_WIDTH - 4, Math.max(bx + 4, x))} y2={by > y ? by : by + CALLOUT_HEIGHT} stroke={MAP_INK} strokeWidth={0.75} />)}
-                  {callouts.map(({ country: c, bx, by }, i) => {
-                    const label = c.name === "United States of America" ? "US" :
-                      c.name === "Democratic Republic of the Congo" ? "DR Congo" :
-                      c.name === "Papua New Guinea" ? "Papua N.G." : c.name;
-                    return <g key={`${c.name}-label`} className={`gar-map__callout is-rank-${i + 1}${c.name === selected.name ? " is-active" : ""}`}>
-                      <rect x={bx} y={by} width={CALLOUT_WIDTH} height={CALLOUT_HEIGHT} fill={c.name === selected.name ? MAP_INK : "var(--gar-sheet)"} stroke={MAP_INK} strokeWidth={0.75} />
-                      <text x={bx + 7} y={by + 16}>{label} · {fmtVal(c[metricId], metric.unit)}</text>
-                    </g>;
-                  })}
-                </g>
-              </svg>}
-              {status === "ready" && <div className="gar-map__mobilevalues" aria-label={`Leading countries by ${metric.shortLabel}`}>
-                {ranked.slice(0, 3).map((c) => <span key={c.name}><b>{c.name === "United States of America" ? "US" : c.name}</b><strong className="num">{fmtVal(c[metricId], metric.unit)}</strong></span>)}
-              </div>}
+        <section className="gar-atlas__frame" aria-label="World Risk Atlas">
+          <div className="gar-atlas__toolbar">
+            <div className="gar-atlas__filter">
+              <span className="gar-atlas__tool-label">Metric</span>
+              <div className="gar-atlas__chips" role="group" aria-label="Atlas metric">
+                {METRICS.map((item) => <button key={item.id} type="button" className="gar-atlas__chip" aria-pressed={metricId === item.id} onClick={() => { setMetricId(item.id); setSort(null); }}><span aria-hidden="true" />{METRIC_LABELS[item.id]}</button>)}
+              </div>
             </div>
-            <div className="gar-legend"><div><b>{metric.shortLabel}</b><span>{inverted ? "Lower coverage is stronger" : "Higher value is stronger"}</span></div><div className="gar-legend__bar" style={{ background: gradient }} /><div className="gar-legend__ends num"><span>{inverted ? fmtVal(domain[1], metric.unit) : fmtVal(domain[0], metric.unit)}</span><span>{inverted ? fmtVal(domain[0], metric.unit) : fmtVal(domain[1], metric.unit)}</span></div><p>{metric.description} Source: {metric.source}.</p></div>
-          </section>
+            <div className="gar-atlas__filter">
+              <span className="gar-atlas__tool-label">Group</span>
+              <div className="gar-atlas__chips" role="group" aria-label="Country group filter">
+                {GROUPS.map((item) => <button key={item.id} type="button" className="gar-atlas__chip" aria-pressed={group === item.id} onClick={() => selectGroup(item.id)}><span aria-hidden="true" />{item.label}</button>)}
+              </div>
+            </div>
+            <div className="gar-atlas__view-controls">
+              <button type="button" className="gar-atlas__view-button" aria-pressed={rotating} onClick={() => setRotating((value) => !value)}>{rotating ? "Rotating" : "Rotate"}</button>
+              <button type="button" className="gar-atlas__view-button gar-atlas__reset" onClick={() => setResetToken((value) => value + 1)} aria-label="Reset globe view" title="Reset globe view">↺</button>
+            </div>
+          </div>
 
-          <aside className="gar-country" aria-labelledby="country-h" style={{ borderTopColor: selectedColor }}>
-            <h2 id="country-h">{selected.name}</h2><p className="gar-country__meta">{selected.region} · {GROUP_NAMES[selected.group]}</p>
-            <div className="gar-country__value"><strong className="num">{fmtVal(selected[metricId], metric.unit)}</strong><span>{metric.shortLabel}</span></div>
-            <dl>{METRICS.map((m) => <div key={m.id} className={m.id === metricId ? "is-current" : ""}><dt>{m.shortLabel}</dt><dd className="num">{m.id === "floodFuture" ? fmtDelta(selected[m.id]) : fmtVal(selected[m.id], m.unit)}</dd></div>)}</dl>
-            <p className="gar-country__hint">Select another country on the map, in the ranking, or in the data table.</p>
-          </aside>
-        </div>
+          <div className="gar-atlas__grid">
+            <div className="gar-atlas__stage">
+              {status === "loading" && <div className="gar-map__state" role="status"><span className="gar-spin" aria-hidden="true" /><p>Loading the world globe.</p></div>}
+              {status === "error" && <div className="gar-map__state" role="alert"><strong>The globe did not load</strong><p>Country groups and the data table remain available below.</p><button type="button" className="gar-btn" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
+              {status === "ready" && <AtlasGlobe geometry={geometry} countries={COUNTRIES} list={list} metric={metric} metrics={METRICS} rotating={rotating} paused={profileOpen} target={target} resetToken={resetToken} onSelect={selectCountry} />}
+              <noscript><p className="gar-atlas__no-script">The interactive globe needs JavaScript. The country data table below remains available.</p></noscript>
+            </div>
 
-        <div className="gar-rank"><h2 className="sub">{inverted ? "Five least protected" : `Five highest: ${metric.shortLabel}`}</h2>{ranked.length === 0 ? <p className="gar-empty">No countries in this group.</p> : <ol>{ranked.map((c) => <li key={c.name}><button type="button" onClick={() => setSelectedName(c.name)} aria-label={`Select ${c.name}`} aria-current={selected.name === c.name ? "true" : undefined}><span>{c.name === "United States of America" ? "United States" : c.name}<small>{GROUP_NAMES[c.group]}</small></span><b className="num">{fmtVal(c[metricId], metric.unit)}</b></button></li>)}</ol>}</div>
-
-        <section className="gar-datasec" aria-labelledby="tbl-h"><div className="gar-datasec__head"><h2 id="tbl-h">Country data</h2><span>{rows.length} {rows.length === 1 ? "country" : "countries"}</span></div>
-          {rows.length === 0 ? <p className="gar-empty">No countries match “{query}”. Clear the search to restore the register.</p> : <div className="gar-tablewrap" tabIndex={0} role="region" aria-label="Country data table, scrollable"><table><caption className="sr">Sortable country-level resilience indicators</caption><thead><tr>{([["name", "Country"], ["group", "Group"], ["directLosses", "Direct losses ($B/yr)"], ["pctGDP", "% of GDP"], ["mortality", "Mortality /100k"], ["affected", "Affected /100k"], ["mhews", "MHEWS %"], ["floodFuture", "Flood Δ 2050"]] as [SortKey, string][]).map(([k, label]) => <th key={k} scope="col" aria-sort={ariaSort(k)} className={k === "name" || k === "group" ? undefined : "r"}><button type="button" className="gar-sortbtn" onClick={() => sortBy(k)}>{label}{ariaSort(k) ? ariaSort(k) === "ascending" ? " ↑" : " ↓" : ""}</button></th>)}</tr></thead><tbody>{rows.map((c) => <tr key={c.name} className={selected.name === c.name ? "is-selected" : undefined}><th scope="row"><button type="button" className="gar-countrylink" onClick={() => setSelectedName(c.name)}>{c.name}</button></th><td>{c.group}</td><td className="num r" data-heat style={heatStyle(c, "directLosses")}>{fmtVal(c.directLosses, "$B / yr")}</td><td className="num r" data-heat style={heatStyle(c, "pctGDP")}>{fmtVal(c.pctGDP, "%")}</td><td className="num r" data-heat style={heatStyle(c, "mortality")}>{c.mortality.toFixed(2)}</td><td className="num r" data-heat style={heatStyle(c, "affected")}>{c.affected.toLocaleString("en-US")}</td><td className="num r" data-heat style={heatStyle(c, "mhews")}>{c.mhews}%</td><td className="num r" data-heat style={heatStyle(c, "floodFuture")}>{fmtDelta(c.floodFuture)}</td></tr>)}</tbody></table></div>}
+            <aside className="gar-atlas__side" aria-label="Legend, ranking and summary">
+              <section className="gar-atlas__side-card" aria-labelledby="gar-legend-title">
+                <h2 className="gar-atlas__side-title" id="gar-legend-title">{metric.shortLabel} · {metric.unit}</h2>
+                <div className="gar-atlas__gradient" style={{ background: gradientFor(metric) }} aria-hidden="true" />
+                <div className="gar-atlas__ticks num" aria-label="Color scale">
+                  {[0, 0.25, 0.5, 0.75, 1].map((fraction) => <span key={fraction}>{fmtVal(firstStop + (lastStop - firstStop) * fraction, metric.unit)}</span>)}
+                </div>
+                <p className="gar-atlas__description">{metric.description}</p>
+                <p className="gar-atlas__source">{metric.source}</p>
+              </section>
+              <section className="gar-atlas__side-card" aria-labelledby="gar-ranking-title">
+                <h2 className="gar-atlas__side-title" id="gar-ranking-title">{inverted ? "Least protected · 5" : "Highest · 5"}</h2>
+                <ol className="gar-atlas__ranking">
+                  {ranked.map((item, index) => <li key={item.name}>
+                    <button type="button" onClick={() => selectCountry(item)} aria-label={`Open ${item.name} profile, ${fmtVal(item[metricId], metric.unit)}`}>
+                      <span className="gar-atlas__rank-line"><span className="gar-atlas__rank-number">{index + 1}</span><span className="gar-atlas__rank-name">{item.name}</span><span className="gar-atlas__rank-group">{item.group}</span><b className="num">{fmtVal(item[metricId], metric.unit)}</b></span>
+                      <span className="gar-atlas__rank-track" aria-hidden="true"><span style={{ width: `${Math.max(0, item[metricId] / rankedMaximum * 100)}%`, background: colorFor(item[metricId], metric) }} /></span>
+                    </button>
+                  </li>)}
+                </ol>
+              </section>
+              <section className="gar-atlas__side-card" aria-label="Country summary">
+                <dl className="gar-atlas__stats">
+                  <div><dt>Countries mapped</dt><dd className="num">{stats.mapped}</dd></div>
+                  <div><dt>Vulnerable groups</dt><dd className="num">{stats.vulnerable}</dd></div>
+                  <div><dt>MHEWS below 50%</dt><dd className="num">{stats.lowMhews}</dd></div>
+                  <div><dt>Flood risk over +30% by 2050</dt><dd className="num">{stats.flood}</dd></div>
+                </dl>
+              </section>
+            </aside>
+          </div>
+          <p className="gar-atlas__method"><strong>Methodology:</strong> country fills use the indicated metric scale; spike heights are scaled within the selected group and foreshortened by the globe projection. Grey countries carry no country-level data (subregional averages are not imputed here). <strong>Sources:</strong> GAR 2025 Ch.1 (Sendai progress, vulnerable countries), Ch.4 (subregional direct losses 2000–2023, % of GDP), Ch.5 (future flood risk, RCP8.5), Ch.6 (sovereign credit impacts).</p>
         </section>
-        <p className="gar-method"><strong>Method.</strong> Values come from the GAR 2025 chapters named under each measure: Chapter 1 (targets A, B and G), Chapter 4 (losses) and Chapter 5 (future flood risk). Direct losses and affected people use the same square-root warning scale as the former atlas; groups are LDC, LLDC, SIDS, G20 and other.</p>
+
+        <section className="gar-datasec" id="country-data" aria-labelledby="gar-table-title">
+          <div className="gar-datasec__head">
+            <div><h2 id="gar-table-title">Countries by group</h2><p className="gar-country-groups__hint">Select a group to explore its countries.</p></div>
+          </div>
+          <ul className="gar-country-groups">
+            {GROUPS.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="gar-country-group"
+                  aria-label={`${GROUP_NAMES[item.id]}: ${GROUP_COUNTS[item.id]} ${GROUP_COUNTS[item.id] === 1 ? "country" : "countries"}`}
+                  aria-expanded={expandedGroup === item.id}
+                  aria-controls="gar-country-browser"
+                  onClick={() => toggleGroup(item.id)}
+                >
+                  <span className="gar-country-group__label">{item.id === "all" ? "All countries" : item.label}</span>
+                  <strong className="gar-country-group__count num">{GROUP_COUNTS[item.id]}</strong>
+                  <span className="gar-country-group__description">{item.id === "all" ? "Full atlas dataset" : GROUP_NAMES[item.id]}</span>
+                  <span className="gar-country-group__toggle" aria-hidden="true">{expandedGroup === item.id ? "−" : "+"}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="gar-country-groups__note gar-country-groups__classification">Groups follow the atlas&apos;s assigned classification. <a href="https://www.oecd.org/en/about/members-partners.html">OECD membership</a> can overlap other groups.</p>
+
+          <div className="gar-country-browser" id="gar-country-browser" hidden={expandedGroup === null}>
+            <div className="gar-datasec__head gar-country-browser__head">
+              <div>
+                <h3>{expandedGroup && GROUP_NAMES[expandedGroup]}</h3>
+                <p aria-live="polite">{rows.length} {rows.length === 1 ? "country" : "countries"}{query.trim() ? " found" : ""}</p>
+              </div>
+              <label className="gar-search"><span>Find a country</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search countries or regions" /></label>
+            </div>
+            {rows.length === 0 ? (
+              <div className="gar-empty"><p>No countries match “{query}”.</p><button type="button" className="gar-link" onClick={() => setQuery("")}>Clear search</button></div>
+            ) : (
+              <>
+                <ul className="gar-country-list">
+                  {countryNames.map((item) => (
+                    <li key={item.name}>
+                      <button type="button" onClick={() => selectCountry(item)} aria-label={`Open ${item.name} profile`}>
+                        <span><strong>{item.name}</strong><small>{item.region}</small></span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <details className="gar-country-table">
+                  <summary>Compare all indicators in a table</summary>
+                  <CountryTable rows={rows} selectedName={country?.name} sort={sort ?? { key: metricId, dir: inverted ? 1 : -1 }} onSort={sortBy} onSelect={selectCountry} />
+                </details>
+              </>
+            )}
+          </div>
+          <noscript>
+            <style>{".gar-country-groups, .gar-country-groups__hint, .gar-country-groups__classification { display: none; }"}</style>
+            <p className="gar-country-groups__note">Group cards need JavaScript. The complete country table is available here.</p>
+            <details className="gar-country-table">
+              <summary>View all country data</summary>
+              <CountryTable rows={COUNTRIES} />
+            </details>
+          </noscript>
+        </section>
       </div>
+
+      <dialog ref={dialogRef} className="gar-profile" aria-labelledby="gar-profile-name" onClose={() => setProfileOpen(false)} onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) setProfileOpen(false);
+      }}>
+        {country && <>
+          <header className="gar-profile__head">
+            <button type="button" className="gar-profile__close" onClick={() => setProfileOpen(false)} aria-label="Close country profile">×</button>
+            <p className="gar-profile__tag">Country profile · {country.region}</p>
+            <h2 id="gar-profile-name">{country.name}</h2>
+            <p className="gar-profile__sub">{country.group} · {GROUP_NAMES[country.group]}{country.group !== "OECD" && isInAtlasGroup(country, "OECD") ? " · OECD member" : ""}</p>
+          </header>
+          <div className="gar-profile__body">
+            <h3>The six indicators</h3>
+            <dl>{METRICS.map((item) => {
+              const [min, max] = DOMAINS[item.id];
+              const width = Math.max(2, (country[item.id] - min) / (max - min || 1) * 100);
+              return <div key={item.id} className="gar-profile__metric"><dt>{item.shortLabel}</dt><dd className="num">{item.id === "floodFuture" ? fmtDelta(country[item.id]) : fmtVal(country[item.id], item.unit)}</dd><span className="gar-profile__track" aria-hidden="true"><span style={{ width: `${width}%`, background: colorFor(country[item.id], item) }} /></span></div>;
+            })}</dl>
+            <p className="gar-atlas__source">Values as reported in GAR 2025; bars are scaled to each indicator’s country domain in this dataset.</p>
+          </div>
+        </>}
+      </dialog>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export default function Footer() {
             <h3>Explore</h3>
             <ul>
               <li><Link href="/">The Brief</Link></li>
-              <li><Link href="/atlas/">Risk atlas</Link></li>
+              <li><Link href="/atlas/">World Risk Atlas</Link></li>
               <li><Link href="/timor-leste-stunting/">Timor-Leste stunting brief</Link></li>
             </ul>
           </nav>

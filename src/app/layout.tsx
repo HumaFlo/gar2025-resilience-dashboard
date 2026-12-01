@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+
+const heading = Newsreader({ subsets: ["latin"], variable: "--font-gar-head", display: "swap" });
+const body = Inter({ subsets: ["latin"], variable: "--font-gar-body", display: "swap" });
+const data = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-gar-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -34,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${heading.variable} ${body.variable} ${data.variable}`} suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased">
         {children}
         <Toaster />

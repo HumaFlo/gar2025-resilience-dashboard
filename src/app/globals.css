@@ -44,8 +44,16 @@
 }
 
 :root {
-  --editorial-sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --editorial-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --editorial-display: var(--font-gar-head), Newsreader, Georgia, "Times New Roman", serif;
+  --editorial-sans: var(--font-gar-body), Inter, "Helvetica Neue", Arial, sans-serif;
+  --editorial-mono: var(--font-gar-mono), "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gar-step--2: 0.75rem;
+  --gar-step--1: 0.875rem;
+  --gar-step-0: 1.0625rem;
+  --gar-step-1: 1.25rem;
+  --gar-step-2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --gar-step-3: clamp(2rem, 1.4rem + 2vw, 3rem);
+  --gar-step-4: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem);
   --radius: 0.5rem;
   --paper: #FAF9F7;
   --surface: #FFFFFF;
@@ -98,8 +106,8 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--editorial-sans);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: var(--gar-step-0);
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -116,6 +124,41 @@
 .recharts-text {
   font-family: var(--editorial-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.gar-brief h1,
+.gar-brief h2,
+.gar-brief h3 {
+  font-family: var(--editorial-display);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.gar-brief h1 { font-size: var(--gar-step-4); font-weight: 700; }
+.gar-brief h2 { font-size: var(--gar-step-2); font-weight: 700; }
+.gar-brief h3 { font-size: var(--gar-step-1); font-weight: 500; }
+.gar-brief .brief-label {
+  font-family: var(--editorial-sans);
+  font-size: var(--gar-step--1);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.gar-brief .brief-body { font-size: var(--gar-step-0); line-height: 1.55; overflow-wrap: anywhere; }
+.gar-brief { container: gar-brief / inline-size; overflow-wrap: anywhere; }
+.gar-brief .grid > * { min-width: 0; }
+.gar-brief .brief-figure {
+  font-family: var(--editorial-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@container gar-brief (max-width: 16rem) {
+  .gar-brief .brief-figure.text-6xl { font-size: 2rem; }
+  .gar-brief .brief-stat-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
