@@ -14,10 +14,10 @@ export default function Footer() {
             </p>
             <p className="gar-foot__cite">{CITATION}</p>
           </div>
-          <nav aria-label="Dashboard">
+          <nav aria-label="Explore">
             <h3>Explore</h3>
             <ul>
-              <li><Link href="/">Dashboard</Link></li>
+              <li><Link href="/">The Brief</Link></li>
               <li><Link href="/atlas/">Risk atlas</Link></li>
               <li><Link href="/timor-leste-stunting/">Timor-Leste stunting brief</Link></li>
             </ul>

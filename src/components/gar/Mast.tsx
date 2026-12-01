@@ -33,7 +33,7 @@ export default function Mast() {
           <span>Resilience Pays</span>
         </Link>
         <nav className="gar-routes" aria-label="Views">
-          <Link href="/" aria-current={!onAtlas && onHome ? "page" : undefined}>Dashboard</Link>
+          <Link href="/" aria-current={!onAtlas && onHome ? "page" : undefined}>The Brief</Link>
           <Link href="/atlas/" aria-current={onAtlas ? "page" : undefined}>Risk atlas</Link>
           <a className="ext" href={REPORT_URL} target="_blank" rel="noopener noreferrer">
             Full report<span className="sr"> (opens undrr.org in a new tab)</span>
