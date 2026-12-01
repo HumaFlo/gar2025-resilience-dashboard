@@ -10,6 +10,15 @@ colors:
   evidence-rule: "#d2cabd"
   signal-red: "#c9362b"
   signal-on-red: "#fffdf8"
+  viz-ramp-1: "#eee0d8"
+  viz-ramp-2: "#e2b9aa"
+  viz-ramp-3: "#d28a72"
+  viz-ramp-4: "#b9583f"
+  viz-ramp-5: "#962f1f"
+  viz-ramp-6: "#6e1b13"
+  viz-land: "#e7e0d4"
+  viz-border: "#bdb4a7"
+  viz-muted: "#b9a99b"
 typography:
   display:
     fontFamily: "Newsreader, Georgia, serif"
@@ -72,6 +81,8 @@ The chapter reader replaces endless accumulation with one working evidence view 
 - Red means current action, selected state, warning, or causal emphasis—not atmosphere.
 - Chapter content remains keyboard, touch, and screen-reader operable.
 
+**Dataviz references:** [Chord diagram gallery](https://www.dataviz-inspiration.com/chordDiagram), [Sankey gallery](https://www.dataviz-inspiration.com/sankey), [Choropleth gallery](https://www.dataviz-inspiration.com/choropleth), and [Heatmap gallery](https://www.dataviz-inspiration.com/heatmap). Specific references are the phone-brand chord, “Migrants’ searches and realities,” the customized-legend European choropleth, and the AU–EU relation heatmap. They guide relationship emphasis, direct labeling, sequential color, and quantified table tint; no gallery assets or wording are copied.
+
 ## Colors
 
 Use a restrained warm-neutral palette with one signal red. Full-red fields are reserved for primary actions and selected states.
@@ -79,6 +90,7 @@ Use a restrained warm-neutral palette with one signal red. Full-red fields are r
 ### Primary
 
 - **Signal Red** (`{colors.signal-red}`): current navigation, selected system nodes, primary actions, and the most important warning marks.
+- **Visualization Ramp** (`{colors.viz-ramp-1}` through `{colors.viz-ramp-6}`): a single sequential warm-red scale for map intensity, flow weight, ranked values, quantitative chart fills, and semantically valid table cells.
 
 ### Neutral
 
@@ -88,6 +100,7 @@ Use a restrained warm-neutral palette with one signal red. Full-red fields are r
 - **Evidence Ink** (`{colors.evidence-ink}`): headings, body text, rules, and structural diagram lines.
 - **Evidence Muted** (`{colors.evidence-muted}`): supporting prose and inactive metadata.
 - **Evidence Rule** (`{colors.evidence-rule}`): dividers and table/grid structure.
+- **Map Land** (`{colors.viz-land}`), **Map Border** (`{colors.viz-border}`), and **Viz Muted** (`{colors.viz-muted}`): unmatched geography, chart borders, and de-emphasized relationships.
 
 **The One Signal Rule.** Red earns its place through state or report significance. It does not decorate empty surfaces.
 
@@ -112,7 +125,7 @@ Newsreader carries report-scale headlines and system-node titles. Inter carries 
 
 The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem.
 
-The Chapter 6 operating system uses a seven/five evidence-to-detail split. At 40rem, its orbital nodes become three equal stacked controls, followed by the live detail and return link. Long tables scroll inside their own bounded region; the page itself does not overflow.
+The Chapter 6 operating system uses a seven/five evidence-to-detail split. A three-segment radial chord dominates the visualization; selecting a segment emphasizes its outgoing ribbon while the other two relationships recede. At 40rem the arc remains visible and a three-item direct-control list repeats the same selection affordance. Long tables scroll inside their own bounded region; the page itself does not overflow.
 
 Spacing follows a 0.5rem base rhythm, with larger separation at chapter boundaries and tighter grouping around controls and captions.
 
@@ -142,9 +155,9 @@ The atlas search field uses an Evidence Sheet fill, dark 1px border, no radius, 
 
 ### Chapter 6 System Selector
 
-Three equal buttons represent the report's three spirals. Selected state is red-backed; hover lifts at most 2px. Buttons support Tab, click, touch, and arrow-key movement. Selection updates one persistent detail region containing Mechanism, Visible consequence, and Resilience response.
+Three perimeter arcs represent the report's three spirals and three broad ribbons encode the exact loop 1 → 2 → 3 → 1. Click, touch, focus, or arrow-key movement makes one outgoing relationship vivid while the other relationships recede. Selection updates one persistent detail region containing Mechanism, Visible consequence, and Resilience response.
 
-The desktop topology is an orbital closed loop: 1 → 2 → 3 → 1. At 40rem it becomes three stacked equal controls with connecting step labels and a return-to-1 control after the detail.
+The center states the report's causal thesis rather than repeating a chart legend. On narrow screens, a direct three-item button list supplements the arc geometry so titles stay readable and tap targets remain explicit.
 
 ### Tables and Registers
 

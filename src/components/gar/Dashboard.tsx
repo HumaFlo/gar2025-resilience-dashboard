@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BCR, BIG_FIVE, DECADES, GLOBAL_MORTALITY, ICEBERG, INCOME_2050, KPIS, MHEWS, SCALE, SECTIONS, SENDAI_TARGETS,
   SPIRALS, SPIRAL_NOTE, TRENDS, VULNERABLE,
@@ -35,14 +35,22 @@ function SeabornChart({ file, alt, values }: { file: string; alt: string; values
 
 function SpiralSystem() {
   const [selected, setSelected] = useState(1);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const nodes = useRef<Array<SVGGElement | null>>([]);
   const spiral = SPIRALS.find((s) => s.n === selected) ?? SPIRALS[0];
+  const active = hovered ?? selected;
 
   const choose = (n: number, focus = false) => {
     setSelected(n);
-    if (focus) requestAnimationFrame(() => document.getElementById(`spiral-node-${n}`)?.focus());
+    if (focus) requestAnimationFrame(() => nodes.current[n - 1]?.focus());
   };
 
-  const move = (e: React.KeyboardEvent<HTMLButtonElement>, n: number) => {
+  const move = (e: React.KeyboardEvent<SVGGElement>, n: number) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      choose(n);
+      return;
+    }
     const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
     const backward = e.key === "ArrowLeft" || e.key === "ArrowUp";
     if (!forward && !backward) return;
@@ -51,39 +59,79 @@ function SpiralSystem() {
     choose(next, true);
   };
 
+  const arcs = [
+    { n: 1, d: "M104 126 A220 220 0 0 1 496 126 L447 177 A153 153 0 0 0 153 177 Z" },
+    { n: 2, d: "M514 151 A220 220 0 0 1 407 444 L385 382 A153 153 0 0 0 464 183 Z" },
+    { n: 3, d: "M376 458 A220 220 0 0 1 87 151 L136 183 A153 153 0 0 0 354 396 Z" },
+  ];
+  const flows = [
+    { n: 1, d: "M308 166 C390 175 452 205 466 266" },
+    { n: 2, d: "M430 288 C372 400 268 432 170 368" },
+    { n: 3, d: "M150 336 C118 246 160 178 262 166" },
+  ];
+  const labels = [
+    { n: 1, x: 300, y: 40, text: "1 · Risk creation" },
+    { n: 2, x: 518, y: 416, text: "2 · Risk-transfer finance" },
+    { n: 3, x: 82, y: 416, text: "3 · Response-repeat" },
+  ];
+
   return (
-    <div className="gar-spiral-system">
-      <div className="gar-spiral-orbit" role="group" aria-label="Three connected disaster-risk spirals">
-        <svg viewBox="0 0 600 500" aria-hidden="true">
+    <div className="gar-chord">
+      <div className="gar-chord__viz" role="group" aria-label="Three connected disaster-risk spirals">
+        <svg viewBox="0 0 600 500" role="img" aria-labelledby="spiral-chord-title spiral-chord-desc">
+          <title id="spiral-chord-title">Three spirals feed each other</title>
+          <desc id="spiral-chord-desc">Risk creation flows to risk-transfer finance, then to repeated response, which feeds risk creation again. Select an arc to inspect the spiral.</desc>
           <defs>
-            <marker id="spiral-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <marker id="spiral-flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0 0L10 5L0 10z" />
             </marker>
           </defs>
-          <path d="M260 88 C 155 75 45 185 82 350" />
-          <path d="M95 405 C 170 485 345 500 420 430" />
-          <path d="M425 410 C 550 335 510 145 340 105" />
-        </svg>
-        <div className="gar-spiral-orbit__nodes">
-          {SPIRALS.map((s) => (
-            <div key={s.n} className={`gar-spiral-orbit__step gar-spiral-orbit__step--${s.n}`}>
-              <button
-                type="button"
-                id={`spiral-node-${s.n}`}
-                className="gar-spiral-orbit__node"
-                aria-pressed={selected === s.n}
-                aria-controls="spiral-detail"
-                onClick={() => choose(s.n)}
-                onKeyDown={(e) => move(e, s.n)}
-              >
-                <span className="gar-spiral-orbit__number num" aria-hidden="true">{s.n}</span>
-                <strong>{s.title}</strong>
-                <span>{s.sub}</span>
-              </button>
-              {s.n < 3 && <span className="gar-spiral-orbit__next" aria-hidden="true">Down to {s.n + 1}</span>}
-            </div>
+          <circle className="gar-chord__disc" cx="300" cy="250" r="112" />
+          {flows.map((flow) => (
+            <path
+              key={flow.n}
+              d={flow.d}
+              className={`gar-chord__flow gar-chord__flow--${flow.n}${active === flow.n ? " is-active" : ""}`}
+              markerEnd="url(#spiral-flow-arrow)"
+            />
           ))}
-        </div>
+          {arcs.map((arc) => (
+            <g
+              key={arc.n}
+              id={`spiral-node-${arc.n}`}
+              ref={(el) => { nodes.current[arc.n - 1] = el; }}
+              className={`gar-chord__segment gar-chord__segment--${arc.n}${selected === arc.n ? " is-selected" : ""}${active === arc.n ? " is-active" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label={SPIRALS[arc.n - 1].title}
+              aria-pressed={selected === arc.n}
+              aria-controls="spiral-detail"
+              onClick={() => choose(arc.n)}
+              onKeyDown={(e) => move(e, arc.n)}
+              onMouseEnter={() => setHovered(arc.n)}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered(arc.n)}
+              onBlur={() => setHovered(null)}
+            >
+              <path className="gar-chord__arc" d={arc.d} />
+              <title>{SPIRALS[arc.n - 1].title}. {SPIRALS[arc.n - 1].sub}</title>
+            </g>
+          ))}
+          <text className="gar-chord__lead" x="300" y="224" textAnchor="middle">
+            <tspan x="300">Each loop pushes</tspan>
+            <tspan x="300" dy="23">losses onto the next.</tspan>
+          </text>
+          <text className="gar-chord__message" x="300" y="284" textAnchor="middle">
+            <tspan x="300">Integrated risk</tspan>
+            <tspan x="300" dy="20">financing</tspan>
+          </text>
+          {labels.map((label) => (
+            <text key={label.n} x={label.x} y={label.y} textAnchor="middle" className={`gar-chord__label gar-chord__label--${label.n}${active === label.n ? " is-active" : ""}`}>{label.text}</text>
+          ))}
+        </svg>
+        <ol className="gar-chord__mobile-list" aria-label="Spiral order">
+          {SPIRALS.map((s) => <li key={s.n}><button type="button" aria-pressed={selected === s.n} onClick={() => choose(s.n)}>{s.n}. {s.title}</button></li>)}
+        </ol>
       </div>
 
       <section id="spiral-detail" className="gar-spiral-detail" aria-live="polite" aria-labelledby="spiral-detail-title">
@@ -94,9 +142,6 @@ function SpiralSystem() {
           <div><dt>Visible consequence</dt><dd>{spiral.consequence}</dd></div>
           <div><dt>Resilience response</dt><dd>{spiral.breaker} <a href={`#area-${spiral.action}`}>See action area {spiral.action}</a></dd></div>
         </dl>
-        <a className="gar-spiral-orbit__return" href="#spiral-node-1" onClick={(e) => { e.preventDefault(); choose(1, true); }}>
-          Return to spiral 1 to close the loop
-        </a>
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -8,11 +9,22 @@ import seaborn as sns
 OUT = Path("public/charts")
 OUT.mkdir(parents=True, exist_ok=True)
 
-INK = "#1c211f"
-MUTED = "#6c665d"
-RULE = "#d2cabd"
-PAPER = "#fffdf8"
-ACCENT = "#c9362b"
+CSS = Path("src/styles/gar.css").read_text()
+
+
+def css_token(name):
+    match = re.search(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", CSS)
+    if not match:
+        raise RuntimeError(f"Missing CSS token --{name}")
+    return match.group(1)
+
+
+INK = css_token("gar-ink")
+MUTED = css_token("gar-muted")
+RULE = css_token("gar-rule")
+PAPER = css_token("gar-sheet")
+ACCENT = css_token("gar-accent")
+VIZ_RAMP = [css_token(f"gar-viz-ramp-{step}") for step in range(1, 7)]
 
 sns.set_theme(
     style="white",
@@ -49,19 +61,27 @@ def horizontal(name, labels, values, value_labels, xmax, accent_index=()):
     df = pd.DataFrame({"label": labels, "value": values})
     order = list(reversed(labels))
     fig, ax = plt.subplots(figsize=(7, max(2.6, len(labels) * 0.55)))
-    palette = [ACCENT if i in accent_index else INK for i in range(len(labels))]
-    sns.barplot(data=df, x="value", y="label", order=order, hue="label", hue_order=order, palette=list(reversed(palette)), legend=False, ax=ax, width=0.62)
+    def color(i, value):
+        if i in accent_index:
+            return ACCENT
+        return VIZ_RAMP[min(len(VIZ_RAMP) - 1, round((value / xmax) * (len(VIZ_RAMP) - 1)))]
+
+    palette = [color(i, value) for i, value in enumerate(values)]
+    sns.barplot(data=df, x="value", y="label", order=order, hue="label", hue_order=order, palette=list(reversed(palette)), legend=False, saturation=1, ax=ax, width=0.62)
     ax.set_xlim(0, xmax)
     ax.set_xlabel("")
-    for i, value in enumerate(reversed(value_labels)):
-        ax.text(0.02 * xmax, i, value, va="center", color=PAPER, fontweight="bold", fontsize=10)
+    for i, (raw, label) in enumerate(zip(reversed(values), reversed(value_labels))):
+        inside = raw > 0.18 * xmax
+        ax.text((0.02 if inside else (raw / xmax) + 0.025) * xmax, i, label, va="center", color=PAPER if inside else INK, fontweight="bold", fontsize=10)
     finish(ax, name, 7, max(2.6, len(labels) * 0.55))
 
 
 def column(name, labels, values):
     df = pd.DataFrame({"period": labels, "value": values})
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    sns.barplot(data=df, x="period", y="value", hue="period", palette=[INK] * (len(labels) - 1) + [ACCENT], legend=False, ax=ax, width=0.66)
+    palette = [VIZ_RAMP[round((value / 260) * (len(VIZ_RAMP) - 1))] for value in values]
+    palette[-1] = ACCENT
+    sns.barplot(data=df, x="period", y="value", hue="period", palette=palette, legend=False, saturation=1, ax=ax, width=0.66)
     ax.set_xlabel("")
     ax.set_ylabel("USD billions a year", fontsize=9)
     ax.set_ylim(0, 260)
@@ -98,7 +118,7 @@ horizontal(
 
 fig, ax = plt.subplots(figsize=(7, 2.8))
 df = pd.DataFrame({"group": ["LDCs", "LLDCs", "SIDS"], "mortality": [1.97, 2.43, 1.60]})
-sns.barplot(data=df, x="mortality", y="group", color=INK, ax=ax, width=0.48)
+sns.barplot(data=df, x="mortality", y="group", hue="group", palette=[VIZ_RAMP[4], VIZ_RAMP[5], VIZ_RAMP[3]], legend=False, saturation=1, ax=ax, width=0.48)
 ax.axvline(0.79, color=ACCENT, linewidth=2)
 ax.text(0.79, -0.48, "Global 0.79", color=ACCENT, fontsize=9, ha="center")
 for i, (value, multiple) in enumerate(zip([1.97, 2.43, 1.60], ["2.5×", "3.1×", "2.0×"])):

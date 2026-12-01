@@ -10,6 +10,10 @@
         "purpose": "Restrained state changes for controls and selected diagrams."
       }
     ],
+    "colorMeta": {
+      "viz-ramp-1": { "role": "scale", "displayName": "Evidence Sand", "canonical": "#eee0d8", "tonalRamp": ["#6e1b13", "#962f1f", "#b9583f", "#d28a72", "#e2b9aa", "#eee0d8", "#f6efea", "#fffdf8"] },
+      "viz-ramp-6": { "role": "scale", "displayName": "Loss Ink", "canonical": "#6e1b13", "tonalRamp": ["#35100b", "#4f160f", "#6e1b13", "#962f1f", "#b9583f", "#d28a72", "#e2b9aa", "#eee0d8"] }
+    },
     "breakpoints": [
       { "name": "layout", "value": "64rem" },
       { "name": "mobile", "value": "40rem" },
