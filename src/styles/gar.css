@@ -93,13 +93,14 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 .gar-mast { position: sticky; top: 0; z-index: 50; background: var(--gar-paper); border-bottom: 2px solid var(--gar-ink); }
 .gar-mast__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; flex-wrap: wrap; padding-block: 0.4rem; }
 .gar-brand { display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--gar-font-head); text-decoration: none !important; }
-.gar-brand b { background: var(--gar-accent); color: var(--gar-accent-ink); padding: 0.55rem 0.85rem; font-family: var(--gar-font-head); font-size: 1.125rem; font-weight: 500; letter-spacing: 0; }
+.gar-brand b { display: inline-flex; align-items: center; min-height: 2.75rem; background: var(--gar-accent); color: var(--gar-accent-ink); padding-inline: 0.85rem; font-family: var(--gar-font-head); font-size: 1.125rem; font-weight: 500; line-height: 1; letter-spacing: 0; }
 .gar-brand span { font-size: var(--gar-step--1); color: var(--gar-muted); }
 .gar-routes { display: flex; align-items: center; gap: 0.25rem; font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 500; flex-wrap: wrap; }
 .gar-routes a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; text-decoration: none; border-bottom: 2px solid transparent; }
 .gar-routes a[aria-current="page"] { border-bottom-color: var(--gar-accent); background: var(--gar-accent); color: var(--gar-accent-ink); font-weight: 600; }
 .gar-routes a:hover:not([aria-current="page"]) { background: var(--gar-wash); color: var(--gar-ink); }
-.gar-routes a.ext { text-decoration: underline; }
+.gar-routes a.ext { justify-content: center; text-align: center; background: color-mix(in srgb, var(--gar-ink) 10%, var(--gar-sheet)); color: var(--gar-ink); font-weight: 600; line-height: 1.1; text-transform: uppercase; }
+.gar-routes a.ext:hover { background: color-mix(in srgb, var(--gar-ink) 18%, var(--gar-sheet)); }
 
 .gar-index { border-top: 1px solid var(--gar-rule); background: var(--gar-paper); }
 .gar-index ol { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gar-gutter) * -1); padding-inline: var(--gar-gutter); }
@@ -109,7 +110,6 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
   font-family: var(--gar-font-head); font-size: var(--gar-step--1); font-weight: 600; text-decoration: none;
   border-bottom: 2px solid transparent; color: var(--gar-muted);
 }
-.gar-index li:first-child a { margin-left: -0.9rem; }
 .gar-index a:hover { background: var(--gar-wash); color: var(--gar-ink); }
 .gar-index a[aria-current="true"] { background: var(--gar-accent); color: var(--gar-accent-ink); font-weight: 600; border-bottom-color: var(--gar-accent); }
 .gar-index a:focus-visible { outline-color: var(--gar-ink); outline-offset: -3px; }
@@ -484,9 +484,11 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
   .gar-flow__canvas svg { min-width: 46rem; }
 }
 @media (max-width: 40rem) {
-  .gar-mast__row { gap: 0.25rem; }
-  .gar-brand b { padding-inline: 0.65rem; }
-  .gar-routes { gap: 0; }
+  .gar-mast__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem; }
+  .gar-brand b { padding-inline: 0.5rem; }
+  .gar-routes { justify-content: flex-end; flex-wrap: nowrap; gap: 0; min-width: 0; }
+  .gar-routes a:not(.ext) { flex-shrink: 0; }
+  .gar-routes a.ext { min-width: 0; }
   .gar-index ol { scrollbar-width: thin; scrollbar-color: var(--gar-viz-border) transparent; }
   .gar-index ol::-webkit-scrollbar { display: block; height: 3px; }
   .gar-index ol::-webkit-scrollbar-thumb { background: var(--gar-viz-border); }
