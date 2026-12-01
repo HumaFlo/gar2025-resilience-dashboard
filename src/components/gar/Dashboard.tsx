@@ -24,14 +24,62 @@ function Head({ id, label, title, children }: { id: string; label: string; title
   );
 }
 
-function SeabornChart({ file, alt, values, mobile }: { file: string; alt: string; values: readonly string[]; mobile?: boolean }) {
+type BarDatum = {
+  label: string;
+  value: number;
+  display: string;
+  screenValue?: string;
+  highlight?: boolean;
+  detail?: string;
+};
+
+function BarChart({ labelledBy, describedBy, description, items, max, ticks, marker, longLabels, wideValues }: {
+  labelledBy: string;
+  describedBy: string;
+  description: string;
+  items: readonly BarDatum[];
+  max: number;
+  ticks: readonly { at: number; label: string }[];
+  marker?: number;
+  longLabels?: boolean;
+  wideValues?: boolean;
+}) {
   return (
-    <figure className="gar-seaborn">
-      <picture>
-        {mobile && <source media="(max-width: 40rem)" srcSet={`${BASE}/charts/${file}-mobile.svg`} />}
-        <img src={`${BASE}/charts/${file}.svg`} alt={alt} loading="lazy" />
-      </picture>
-      <figcaption className="sr">{alt}. {values.join(". ")}.</figcaption>
+    <figure className={`gar-bar-chart${longLabels ? " gar-bar-chart--long" : ""}${wideValues ? " gar-bar-chart--wide-values" : ""}`} aria-labelledby={labelledBy} aria-describedby={describedBy}>
+      <ul className="gar-bar-chart__rows">
+        {items.map((item) => (
+          <li className="gar-bar-chart__row" data-highlight={item.highlight ? "true" : undefined} key={item.label}>
+            <span className="gar-bar-chart__label"><span>{item.label}</span></span>
+            <span className="gar-bar-chart__track" aria-hidden="true">
+              {marker !== undefined && <span className="gar-bar-chart__marker" style={{ left: `${(marker / max) * 100}%` }} />}
+              <span
+                className="gar-bar-chart__fill"
+                style={{ width: `${(item.value / max) * 100}%`, height: `min(0.625rem, ${(item.value / max) * 100}cqi)` }}
+              />
+            </span>
+            <span className="gar-bar-chart__value num">
+              {item.screenValue
+                ? <><span aria-hidden="true">{item.display}</span><span className="sr">{item.screenValue}</span></>
+                : item.display}
+            </span>
+            {item.detail && <span className="sr">, {item.detail}</span>}
+          </li>
+        ))}
+      </ul>
+      <div className="gar-bar-chart__scale" aria-hidden="true">
+        <div className="gar-bar-chart__ticks">
+          {ticks.map((tick) => (
+            <span
+              className={`gar-bar-chart__tick${tick.at === 0 ? " is-start" : tick.at === max ? " is-end" : ""}`}
+              key={tick.at}
+              style={{ left: `${(tick.at / max) * 100}%` }}
+            >
+              {tick.label}
+            </span>
+          ))}
+        </div>
+      </div>
+      <figcaption className="sr">{description}</figcaption>
     </figure>
   );
 }
@@ -225,13 +273,17 @@ export default function Dashboard() {
           </Head>
           <div className="gar-cols">
             <div>
-              <h3 className="sub">What sits below the waterline</h3>
-              <SeabornChart
-                file="hidden-costs"
-                alt="Five components of the $2.1 trillion below-waterline cost, shown as horizontal bars"
-                values={ICEBERG.breakdown.map((b) => `${b.name}: ${usd(b.usd)}, ${b.share}`)}
+              <h3 className="sub" id="hidden-costs-h">What sits below the waterline</h3>
+              <BarChart
+                labelledBy="hidden-costs-h"
+                describedBy="hidden-costs-note"
+                description="Five components of the $2.1 trillion below-waterline cost, shown as horizontal bars."
+                items={ICEBERG.breakdown.map((b, index) => ({ label: b.name, value: b.usd, display: usd(b.usd), detail: `${b.share} of the below-waterline cost`, highlight: index < 2 }))}
+                max={600}
+                ticks={[{ at: 0, label: "$0" }, { at: 300, label: "$300B" }, { at: 600, label: "$600B" }]}
+                longLabels
               />
-              <p className="note">Dollars a year. Shares of the true cost: 25.7%, 24.3%, 20.5%, 18.1% and 11.4%, in the order shown.</p>
+              <p className="note" id="hidden-costs-note">Dollars a year. Shares of the $2.1T below-waterline cost: 25.7%, 24.3%, 20.5%, 18.1% and 11.4%, in the order shown.</p>
             </div>
             <div>
               <h3 className="sub">The recorded bill on a $2.3T ruler</h3>
@@ -263,45 +315,53 @@ export default function Dashboard() {
           <Head id="hazards-h" label="Chapter 4" title="Five hazards drive 95% of losses">
             Costs per decade have roughly tripled. Storms, floods and earthquakes carry most of the bill; heat is the smallest line and the fastest to grow.
           </Head>
-          <div className="gar-cols">
-            <div>
-              <h3 className="sub">Direct disaster cost by decade</h3>
-              <SeabornChart
-                file="decade-costs"
-                mobile
-                alt="Approximate annual direct disaster cost by period, from the 1970s to 2021–2023"
-                values={DECADES.map((d) => `${d.label}: approximately ${usd(d.usd)} a year`)}
-              />
-              <p className="note">Dollars a year, bars start at zero. Values are read from the chart in the earlier dashboard, so treat them as approximate; the report states $70-80B a year through the 1970s to 1990s, $180-200B in 2001-2020, and $235B in the current window.</p>
+          <div className="gar-hazards">
+            <div className="gar-hazards__charts">
+              <div>
+                <h3 className="sub" id="hazard-decades-h">Direct disaster cost by decade</h3>
+                <BarChart
+                  labelledBy="hazard-decades-h"
+                  describedBy="hazard-decades-note"
+                  description="Horizontal bars show approximate annual direct disaster costs. The most recent period is highlighted."
+                  items={DECADES.map((d, index) => ({ label: d.label, value: d.usd, display: `≈${usd(d.usd)}`, screenValue: `approximately ${usd(d.usd)} a year`, highlight: index === DECADES.length - 1 }))}
+                  max={250}
+                  ticks={[{ at: 0, label: "$0" }, { at: 100, label: "$100B" }, { at: 200, label: "$200B" }]}
+                />
+              </div>
+              <div>
+                <h3 className="sub" id="hazard-losses-h">Losses, 1970-2023</h3>
+                <BarChart
+                  labelledBy="hazard-losses-h"
+                  describedBy="hazard-losses-note"
+                  description="Horizontal bars show the losses for each of the five costliest hazard types. Storms are highlighted."
+                  items={BIG_FIVE.map((h) => ({ label: h.name, value: h.usd, display: usd(h.usd), detail: `${h.share}% of losses`, highlight: h.name === "Storms" }))}
+                  max={3000}
+                  ticks={[{ at: 0, label: "$0" }, { at: 1500, label: "$1.5T" }, { at: 3000, label: "$3T" }]}
+                />
+              </div>
+              <div className="gar-hazards__notes">
+                <p className="note" id="hazard-decades-note"><strong>Direct costs.</strong> Dollars a year, bars start at zero. Values are read from the chart in the earlier dashboard, so treat them as approximate; the report states $70-80B a year through the 1970s to 1990s, $180-200B in 2001-2020, and $235B in the current window.</p>
+                <p className="note" id="hazard-losses-note"><strong>Other hazards.</strong> The remaining 5% is volcanic, landslide, wildfire and biological hazards.</p>
+              </div>
             </div>
-            <div>
-              <h3 className="sub">Losses, 1970-2023</h3>
-              <SeabornChart
-                file="hazard-losses"
-                mobile
-                alt="Losses from 1970 to 2023 for the five costliest hazard types"
-                values={BIG_FIVE.map((h) => `${h.name}: ${usd(h.usd)}, ${h.share}% of losses`)}
-              />
-              <p className="note">The remaining 5% is volcanic, landslide, wildfire and biological hazards.</p>
+            <div className="gar-tablewrap">
+              <table className="gar-stack">
+                <caption className="sr">The five costliest hazards: share of losses, direction and what the report notes</caption>
+                <thead>
+                  <tr><th scope="col">Hazard</th><th scope="col" className="r">Share</th><th scope="col">Direction</th><th scope="col">What the report notes</th></tr>
+                </thead>
+                <tbody>
+                  {BIG_FIVE.map((h) => (
+                    <tr key={h.name}>
+                      <th scope="row">{h.name}</th>
+                      <td className="num r"><span className="gar-stack__mobile-label" aria-hidden="true">Share</span>{" "}{h.share}%</td>
+                      <td className="status"><span className="gar-stack__mobile-label" aria-hidden="true">Direction</span>{" "}{h.status}</td>
+                      <td style={{ maxWidth: "46rem" }}>{h.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-          <div className="gar-tablewrap" style={{ marginTop: "2.5rem" }}>
-            <table className="gar-stack">
-              <caption className="sr">The five costliest hazards: share of losses, direction and what the report notes</caption>
-              <thead>
-                <tr><th scope="col">Hazard</th><th scope="col" className="r">Share</th><th scope="col">Direction</th><th scope="col">What the report notes</th></tr>
-              </thead>
-              <tbody>
-                {BIG_FIVE.map((h) => (
-                  <tr key={h.name}>
-                    <th scope="row">{h.name}</th>
-                    <td className="num r"><span className="gar-stack__mobile-label" aria-hidden="true">Share</span>{h.share}%</td>
-                    <td className="status"><span className="gar-stack__mobile-label" aria-hidden="true">Direction</span>{h.status}</td>
-                    <td style={{ maxWidth: "46rem" }}>{h.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -378,22 +438,30 @@ export default function Dashboard() {
           </div>
           <div className="gar-cols" style={{ marginTop: "3rem" }}>
             <div>
-              <h3 className="sub">Mortality per 100k, 2014-2023</h3>
-              <SeabornChart
-                file="vulnerable-mortality"
-                alt="Mortality per 100,000 from 2014 to 2023 for LDCs, LLDCs and SIDS, with the global average marked"
-                values={VULNERABLE.map((v) => `${v.full}: ${v.mortality.toFixed(2)}, ${v.multiple} the global average`)}
+              <h3 className="sub" id="mortality-chart-h">Mortality per 100k, 2014-2023</h3>
+              <BarChart
+                labelledBy="mortality-chart-h"
+                describedBy="mortality-chart-note"
+                description="Mortality per 100,000 for LDCs, LLDCs and SIDS, with the global average marked."
+                items={VULNERABLE.map((v) => ({ label: v.name, value: v.mortality, display: `${v.mortality.toFixed(2)} (${v.multiple})`, detail: `${v.full}, ${v.multiple} the global average` }))}
+                max={3}
+                ticks={[{ at: 0, label: "0" }, { at: 1, label: "1" }, { at: 2, label: "2" }, { at: 3, label: "3" }]}
+                marker={GLOBAL_MORTALITY}
+                wideValues
               />
-              <p className="note">The red line is the global average, {GLOBAL_MORTALITY} per 100k. LDCs are least developed countries, LLDCs landlocked developing countries, SIDS small island developing states.</p>
+              <p className="note" id="mortality-chart-note">The red line is the global average, {GLOBAL_MORTALITY} per 100k. LDCs are least developed countries, LLDCs landlocked developing countries, SIDS small island developing states.</p>
             </div>
             <div>
-              <h3 className="sub">Early-warning coverage, 2023</h3>
-              <SeabornChart
-                file="mhews-coverage"
-                alt="Share of countries with multi-hazard early warning systems in 2023"
-                values={MHEWS.map((m) => `${m.group}: ${m.covered}%`)}
+              <h3 className="sub" id="coverage-chart-h">Early-warning coverage, 2023</h3>
+              <BarChart
+                labelledBy="coverage-chart-h"
+                describedBy="coverage-chart-note"
+                description="Share of countries with multi-hazard early warning systems in 2023."
+                items={MHEWS.map((m) => ({ label: m.group, value: m.covered, display: `${m.covered}%`, highlight: m.covered < 50 }))}
+                max={100}
+                ticks={[{ at: 0, label: "0%" }, { at: 50, label: "50%" }, { at: 100, label: "100%" }]}
               />
-              <p className="note">Share of countries with multi-hazard early warning systems. Bars start at zero out of 100%; red marks groups below half.</p>
+              <p className="note" id="coverage-chart-note">Share of countries with multi-hazard early warning systems. Bars start at zero out of 100%; red marks groups below half.</p>
             </div>
           </div>
         </div>
@@ -406,22 +474,30 @@ export default function Dashboard() {
           </Head>
           <div className="gar-cols">
             <div>
-              <h3 className="sub">Income decline by 2050, by region</h3>
-              <SeabornChart
-                file="income-decline"
-                alt="Projected income decline by region in 2050"
-                values={INCOME_2050.regions.map((r) => `${r.name}: minus ${r.pct}%`)}
+              <h3 className="sub" id="income-chart-h">Income decline by 2050, by region</h3>
+              <BarChart
+                labelledBy="income-chart-h"
+                describedBy="income-chart-note"
+                description="Projected income decline by region in 2050. Bars extend right as the decline increases."
+                items={INCOME_2050.regions.map((r, index) => ({ label: r.name, value: r.pct, display: `−${r.pct}%`, screenValue: `minus ${r.pct}%`, highlight: index < 2 }))}
+                max={25}
+                ticks={[{ at: 0, label: "0%" }, { at: 10, label: "−10%" }, { at: 20, label: "−20%" }]}
+                longLabels
               />
-              <p className="note">{INCOME_2050.note}</p>
+              <p className="note" id="income-chart-note">{INCOME_2050.note}</p>
             </div>
             <div>
-              <h3 className="sub">Benefit-cost ratio of resilience</h3>
-              <SeabornChart
-                file="benefit-cost"
-                alt="Benefit-cost ratios for five types of resilience investment"
-                values={BCR.map((b) => `${b.name}: ${b.ratio.toFixed(1)} to 1`)}
+              <h3 className="sub" id="benefit-chart-h">Benefit-cost ratio of resilience</h3>
+              <BarChart
+                labelledBy="benefit-chart-h"
+                describedBy="benefit-chart-note"
+                description="Benefit-cost ratios for five types of resilience investment."
+                items={BCR.map((b, index) => ({ label: b.name, value: b.ratio, display: `${b.ratio.toFixed(1)}:1`, highlight: index === 0 }))}
+                max={14}
+                ticks={[{ at: 0, label: "0:1" }, { at: 7, label: "7:1" }, { at: 14, label: "14:1" }]}
+                longLabels
               />
-              <p className="note">Dollars returned for each dollar spent. Bars start at zero.</p>
+              <p className="note" id="benefit-chart-note">Dollars returned for each dollar spent. Bars start at zero.</p>
             </div>
           </div>
           <div className="gar-callout">
