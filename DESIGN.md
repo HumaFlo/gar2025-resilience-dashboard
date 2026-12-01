@@ -125,7 +125,7 @@ Newsreader carries report-scale headlines and system-node titles. Inter carries 
 
 The main container is capped at 76rem and centered with responsive gutters. Chapter pages keep one working view visible while the chapter rail and previous/next controls provide wayfinding. Data-heavy sections use 7/5 or equal-column grids, collapsing to one column at 64rem.
 
-The Chapter 6 operating system uses a seven/five evidence-to-detail split. A three-segment radial chord dominates the visualization; selecting a segment emphasizes its outgoing ribbon while the other two relationships recede. At 40rem the arc remains visible and a three-item direct-control list repeats the same selection affordance. Long tables scroll inside their own bounded region; the page itself does not overflow.
+The Chapter 6 operating system uses a seven/five evidence-to-detail split. Three circular petals and directional arcs form a feedback cycle, showing how repeated response leaves risk creation unchecked. Selecting a petal emphasizes it while the other two remain legible. On narrow screens the cycle and detail stack vertically, with full-size direct controls. Long tables scroll inside their own bounded region; the page itself does not overflow.
 
 Spacing follows a 0.5rem base rhythm, with larger separation at chapter boundaries and tighter grouping around controls and captions.
 
@@ -155,9 +155,9 @@ The atlas search field uses an Evidence Sheet fill, dark 1px border, no radius, 
 
 ### Chapter 6 System Selector
 
-Three perimeter arcs represent the report's three spirals and three broad ribbons encode the exact loop 1 → 2 → 3 → 1. Click, touch, focus, or arrow-key movement makes one outgoing relationship vivid while the other relationships recede. Selection updates one persistent detail region containing Mechanism, Visible consequence, and Resilience response.
+Three petals represent the report's three spirals and the loop 1 → 2 → 3 → 1. Click, touch, Enter, Space, or arrow-key movement selects one petal while the others recede. Selection updates one persistent detail region containing Mechanism, Visible consequence, and Resilience response.
 
-The center states the report's causal thesis rather than repeating a chart legend. On narrow screens, a direct three-item button list supplements the arc geometry so titles stay readable and tap targets remain explicit.
+The center states the causal thesis rather than repeating a chart legend. A direct three-item control list supplements the diagram on narrow screens.
 
 ### Tables and Registers
 

@@ -35,10 +35,8 @@ function SeabornChart({ file, alt, values }: { file: string; alt: string; values
 
 function SpiralSystem() {
   const [selected, setSelected] = useState(1);
-  const [hovered, setHovered] = useState<number | null>(null);
   const nodes = useRef<Array<SVGGElement | null>>([]);
   const spiral = SPIRALS.find((s) => s.n === selected) ?? SPIRALS[0];
-  const active = hovered ?? selected;
 
   const choose = (n: number, focus = false) => {
     setSelected(n);
@@ -59,82 +57,61 @@ function SpiralSystem() {
     choose(next, true);
   };
 
-  const arcs = [
-    { n: 1, d: "M104 126 A220 220 0 0 1 496 126 L447 177 A153 153 0 0 0 153 177 Z" },
-    { n: 2, d: "M514 151 A220 220 0 0 1 407 444 L385 382 A153 153 0 0 0 464 183 Z" },
-    { n: 3, d: "M376 458 A220 220 0 0 1 87 151 L136 183 A153 153 0 0 0 354 396 Z" },
+  const petals = [
+    { n: 1, x: 300, y: 95, lines: ["Risk", "creation"] },
+    { n: 2, x: 454, y: 365, lines: ["Risk-transfer", "finance"] },
+    { n: 3, x: 146, y: 365, lines: ["Response-", "repeat"] },
   ];
   const flows = [
-    { n: 1, d: "M308 166 C390 175 452 205 466 266" },
-    { n: 2, d: "M430 288 C372 400 268 432 170 368" },
-    { n: 3, d: "M150 336 C118 246 160 178 262 166" },
-  ];
-  const labels = [
-    { n: 1, x: 300, y: 40, text: "1 · Risk creation" },
-    { n: 2, x: 518, y: 416, text: "2 · Risk-transfer finance" },
-    { n: 3, x: 82, y: 416, text: "3 · Response-repeat" },
+    { n: 1, d: "M329 174 C380 183 417 224 422 276" },
+    { n: 2, d: "M387 413 C338 449 262 449 213 413" },
+    { n: 3, d: "M178 276 C183 224 220 183 271 174" },
   ];
 
   return (
-    <div className="gar-chord">
-      <div className="gar-chord__viz" role="group" aria-label="Three connected disaster-risk spirals">
-        <svg viewBox="0 0 600 500" role="img" aria-labelledby="spiral-chord-title spiral-chord-desc">
-          <title id="spiral-chord-title">Three spirals feed each other</title>
-          <desc id="spiral-chord-desc">Risk creation flows to risk-transfer finance, then to repeated response, which feeds risk creation again. Select an arc to inspect the spiral.</desc>
+    <div className="gar-petals">
+      <div className="gar-petals__viz">
+        <p className="gar-vortex__instruction">Select a spiral to explore its mechanism and response.</p>
+        <svg viewBox="0 0 600 500" role="group" aria-labelledby="spiral-petals-title spiral-petals-desc">
+          <title id="spiral-petals-title">Three spirals feed each other</title>
+          <desc id="spiral-petals-desc">Risk creation leads to risk-transfer finance, then repeated response. Repeated response leaves less capacity for prevention, allowing risk creation to continue. Select a spiral to inspect it.</desc>
           <defs>
-            <marker id="spiral-flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0L10 5L0 10z" />
+            <marker id="petal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="2" markerHeight="2" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" />
             </marker>
           </defs>
-          <circle className="gar-chord__disc" cx="300" cy="250" r="112" />
-          {flows.map((flow) => (
-            <path
-              key={flow.n}
-              d={flow.d}
-              className={`gar-chord__flow gar-chord__flow--${flow.n}${active === flow.n ? " is-active" : ""}`}
-              markerEnd="url(#spiral-flow-arrow)"
-            />
-          ))}
-          {arcs.map((arc) => (
+          {flows.map((flow) => <path key={flow.n} d={flow.d} className={`gar-petals__flow${selected === flow.n ? " is-selected" : ""}`} markerEnd="url(#petal-arrow)" />)}
+          <text className="gar-petals__thesis" x="300" y="286" textAnchor="middle">
+            <tspan x="300">Three spirals</tspan><tspan x="300" dy="28">feed each other</tspan>
+          </text>
+          {petals.map((petal) => (
             <g
-              key={arc.n}
-              id={`spiral-node-${arc.n}`}
-              ref={(el) => { nodes.current[arc.n - 1] = el; }}
-              className={`gar-chord__segment gar-chord__segment--${arc.n}${selected === arc.n ? " is-selected" : ""}${active === arc.n ? " is-active" : ""}`}
+              key={petal.n}
+              ref={(el) => { nodes.current[petal.n - 1] = el; }}
+              className={`gar-petals__node${selected === petal.n ? " is-selected" : ""}`}
               role="button"
               tabIndex={0}
-              aria-label={SPIRALS[arc.n - 1].title}
-              aria-pressed={selected === arc.n}
+              aria-label={SPIRALS[petal.n - 1].title}
+              aria-pressed={selected === petal.n}
               aria-controls="spiral-detail"
-              onClick={() => choose(arc.n)}
-              onKeyDown={(e) => move(e, arc.n)}
-              onMouseEnter={() => setHovered(arc.n)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(arc.n)}
-              onBlur={() => setHovered(null)}
+              onClick={() => choose(petal.n)}
+              onKeyDown={(e) => move(e, petal.n)}
             >
-              <path className="gar-chord__arc" d={arc.d} />
-              <title>{SPIRALS[arc.n - 1].title}. {SPIRALS[arc.n - 1].sub}</title>
+              <circle cx={petal.x} cy={petal.y} r="80" />
+              <text className="gar-petals__number" x={petal.x} y={petal.y - 12} textAnchor="middle">{petal.n}</text>
+              <text className="gar-petals__label" x={petal.x} y={petal.y + 17} textAnchor="middle">
+                <tspan x={petal.x}>{petal.lines[0]}</tspan><tspan x={petal.x} dy="20">{petal.lines[1]}</tspan>
+              </text>
             </g>
           ))}
-          <text className="gar-chord__lead" x="300" y="224" textAnchor="middle">
-            <tspan x="300">Each loop pushes</tspan>
-            <tspan x="300" dy="23">losses onto the next.</tspan>
-          </text>
-          <text className="gar-chord__message" x="300" y="284" textAnchor="middle">
-            <tspan x="300">Integrated risk</tspan>
-            <tspan x="300" dy="20">financing</tspan>
-          </text>
-          {labels.map((label) => (
-            <text key={label.n} x={label.x} y={label.y} textAnchor="middle" className={`gar-chord__label gar-chord__label--${label.n}${active === label.n ? " is-active" : ""}`}>{label.text}</text>
-          ))}
         </svg>
-        <ol className="gar-chord__mobile-list" aria-label="Spiral order">
+        <ol className="gar-petals__mobile">
           {SPIRALS.map((s) => <li key={s.n}><button type="button" aria-pressed={selected === s.n} onClick={() => choose(s.n)}>{s.n}. {s.title}</button></li>)}
         </ol>
       </div>
 
       <section id="spiral-detail" className="gar-spiral-detail" aria-live="polite" aria-labelledby="spiral-detail-title">
+        <p className="gar-spiral-detail__thesis">Each loop pushes losses onto the next.</p>
         <h3 id="spiral-detail-title">{spiral.title}</h3>
         <p className="gar-spiral-detail__sub">{spiral.sub}</p>
         <dl>
@@ -154,7 +131,7 @@ export default function Dashboard() {
   useEffect(() => {
     const sync = () => {
       const id = window.location.hash.replace("#", "");
-      const next = SECTIONS.some((s) => s.id === id) ? id : "costs";
+      const next = /^area-[1-6]$/.test(id) ? "actions" : SECTIONS.some((s) => s.id === id) ? id : "costs";
       setChapter(next);
       setChapterReady(true);
       if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));

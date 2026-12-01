@@ -215,30 +215,25 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 
 /* ---------- spirals ---------- */
 .gar-spiral-intro { margin-bottom: 3rem; }
-.gar-chord { display: grid; grid-template-columns: minmax(0, 7fr) minmax(18rem, 5fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: stretch; }
-.gar-chord__viz { position: relative; min-width: 0; padding: 1rem; border: 2px solid var(--gar-ink); background: var(--gar-viz-land); overflow: hidden; }
-.gar-chord__viz > svg { display: block; width: 100%; height: auto; }
-.gar-chord__disc { fill: var(--gar-ink); stroke: var(--gar-viz-ramp-4); stroke-width: 2; }
-.gar-chord__arc { stroke: var(--gar-sheet); stroke-width: 2; transition: opacity 0.18s ease-out, filter 0.18s ease-out; }
-.gar-chord__segment { cursor: pointer; opacity: 0.42; pointer-events: bounding-box; transition: opacity 0.18s ease-out; }
-.gar-chord__segment.is-active, .gar-chord__segment:hover { opacity: 1; }
-.gar-chord__segment:focus-visible .gar-chord__arc { stroke: var(--gar-ink); stroke-width: 6; }
-.gar-chord__segment--1 .gar-chord__arc { fill: var(--gar-viz-ramp-4); }
-.gar-chord__segment--2 .gar-chord__arc { fill: var(--gar-viz-ramp-5); }
-.gar-chord__segment--3 .gar-chord__arc { fill: var(--gar-viz-ramp-3); }
-.gar-chord__flow { fill: none; stroke-width: 34; stroke-linecap: round; opacity: 0.16; transition: opacity 0.18s ease-out, stroke-width 0.18s ease-out; }
-.gar-chord__flow.is-active { opacity: 0.76; stroke-width: 42; }
-.gar-chord__flow--1 { stroke: var(--gar-viz-ramp-4); }
-.gar-chord__flow--2 { stroke: var(--gar-viz-ramp-5); }
-.gar-chord__flow--3 { stroke: var(--gar-viz-ramp-3); }
-.gar-chord marker path { fill: var(--gar-viz-ramp-5); }
-.gar-chord__lead, .gar-chord__message { fill: var(--gar-sheet); font-family: var(--gar-font-head); font-weight: 600; }
-.gar-chord__lead { font-size: 1.15rem; }
-.gar-chord__message { fill: var(--gar-viz-ramp-2); font-family: var(--gar-font-mono); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; }
-.gar-chord__label { fill: var(--gar-viz-label); font-family: var(--gar-font-body); font-size: 0.75rem; font-weight: 700; opacity: 0.55; }
-.gar-chord__label.is-active { fill: var(--gar-viz-selected); opacity: 1; }
-.gar-chord__mobile-list { display: none; }
+.gar-petals { display: grid; grid-template-columns: minmax(0, 7fr) minmax(18rem, 5fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.gar-petals__viz { min-width: 0; }
+.gar-vortex__instruction { margin-bottom: 0.6rem; color: var(--gar-muted); font-size: var(--gar-step--1); }
+.gar-petals__viz svg { display: block; width: 100%; height: auto; }
+.gar-petals__flow { fill: none; stroke: var(--gar-viz-muted); stroke-width: 17; stroke-linecap: round; }
+.gar-petals__flow.is-selected { stroke: var(--gar-viz-ramp-5); }
+.gar-petals marker path { fill: context-stroke; }
+.gar-petals__node { cursor: pointer; }
+.gar-petals__node circle { fill: var(--gar-muted); stroke: var(--gar-paper); stroke-width: 5; transition: fill 0.18s ease-out; }
+.gar-petals__node.is-selected circle, .gar-petals__node:hover circle { fill: var(--gar-viz-ramp-5); }
+.gar-petals__node:focus-visible { outline: none; }
+.gar-petals__node:focus-visible circle { stroke: var(--gar-ink); stroke-width: 6; }
+.gar-petals__node text { fill: var(--gar-sheet); pointer-events: none; }
+.gar-petals__number { font: 700 38px var(--gar-font-mono); }
+.gar-petals__label { font: 700 17px var(--gar-font-body); }
+.gar-petals__thesis { fill: var(--gar-ink); font: 600 23px var(--gar-font-head); }
+.gar-petals__mobile { display: none; }
 .gar-spiral-detail { display: flex; flex-direction: column; padding: 1.25rem; border-top: 3px solid var(--gar-accent); background: var(--gar-sheet); }
+.gar-spiral-detail__thesis { margin-bottom: 1.5rem; font-family: var(--gar-font-head); font-size: var(--gar-step-2); line-height: 1.1; }
 .gar-spiral-detail h3 { font-size: var(--gar-step-3); font-weight: 500; line-height: 1.05; }
 .gar-spiral-detail__sub { margin-top: 0.45rem; color: var(--gar-muted); font-size: var(--gar-step--1); }
 .gar-spiral-detail dl { margin: 1.25rem 0 0; }
@@ -473,7 +468,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-rank ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gar-rank li:nth-child(n+4) { border-top: 1px solid var(--gar-rule); }
   .gar-flow figcaption { grid-template-columns: minmax(0, 1fr); }
-  .gar-chord { grid-template-columns: minmax(0, 1fr); }
+  .gar-petals { grid-template-columns: minmax(0, 1fr); }
   .gar-flow__canvas svg { min-width: 46rem; }
 }
 @media (max-width: 40rem) {
@@ -493,12 +488,10 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: 7rem; }
   .gar-rank li button { min-height: auto; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; }
   .gar-rank li b { align-self: center; }
   .gar-country { margin-top: 0; }
-  .gar-chord__viz { padding: 0.5rem; }
-  .gar-chord__mobile-list { display: grid; margin-top: 0.5rem; border-top: 1px solid var(--gar-rule); }
-  .gar-chord__mobile-list button { width: 100%; min-height: 2.75rem; padding: 0.65rem 0.2rem; border: 0; border-bottom: 1px solid var(--gar-rule); background: transparent; color: var(--gar-ink); font-family: var(--gar-font-body); text-align: left; cursor: pointer; }
-  .gar-chord__mobile-list button[aria-pressed="true"] { color: var(--gar-viz-selected); font-weight: 700; box-shadow: inset 3px 0 0 var(--gar-viz-selected); padding-left: 0.8rem; }
-  .gar-chord__label { font-size: 0.65rem; }
   .gar-spiral-detail { padding: 1rem; }
+  .gar-petals__mobile { display: grid; border-top: 1px solid var(--gar-rule); }
+  .gar-petals__mobile button { width: 100%; min-height: 2.75rem; padding: 0.65rem; border: 0; border-bottom: 1px solid var(--gar-rule); background: transparent; color: var(--gar-ink); text-align: left; cursor: pointer; }
+  .gar-petals__mobile button[aria-pressed="true"] { color: var(--gar-viz-selected); font-weight: 700; }
   .gar-stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .gar-stack, .gar-stack tbody, .gar-stack tr, .gar-stack th, .gar-stack td { display: block; }
   .gar-stack tr { display: grid; grid-template-columns: auto auto 1fr; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--gar-rule); }
