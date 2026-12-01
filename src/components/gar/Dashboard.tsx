@@ -303,7 +303,7 @@ export default function Dashboard() {
             </div>
           </div>
           <details className="gar-spiral-register">
-            <summary>Read the full three-spiral register</summary>
+            <summary><span>Read the full three-spiral register</span></summary>
             <div>
             {SPIRALS.map((s) => (
               <article key={s.n} className="gar-spiral">
