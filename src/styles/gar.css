@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: Roads to Nourish editorial (reference-led) · redesign: full */
-/* nav: sticky mast + section index · signature: the iceberg photograph with its waterline ledger · states: loading, error, empty, focus, reduced-motion */
+/* nav: sticky mast + section index · signature: the iceberg illustration with its waterline ledger · states: loading, error, empty, focus, reduced-motion */
 /* warm-paper/editorial-serif/signal-red · posture: documentary · contrast: pass · v2.0.0 */
 /* waive 56: the sticky th is inside its own scroll container, below the mast, not a second page-level sticky */
 /* waive 71: chapter labels and headings are one intentional editorial unit; section-level spacing surrounds the pair. */
@@ -133,8 +133,9 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 .gar-link { font-family: var(--gar-font-head); font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; }
 
 .gar-figure { margin: 0; background: var(--gar-sheet); }
-.gar-figure__img { position: relative; display: grid; aspect-ratio: 2048 / 1614; overflow: clip; background: var(--gar-wash); }
-.gar-figure__img img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.gar-figure__img { position: relative; display: grid; aspect-ratio: 2048 / 1614; overflow: clip; background: var(--gar-ink); }
+/* Match the artwork's waterline (58/261) to the overlay's 49%. */
+.gar-figure__img img { position: absolute; right: 0; bottom: 0; display: block; width: auto; height: 65.7%; }
 .gar-figure__line { position: absolute; z-index: 1; left: 0; right: 0; top: 49%; height: 0; border-top: 2px dashed var(--gar-accent); pointer-events: none; }
 .gar-figure figcaption { border-top: 2px solid var(--gar-ink); }
 .gar-ledger { position: relative; z-index: 2; display: grid; grid-template-rows: 49fr 51fr; min-width: 0; }

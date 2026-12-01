@@ -181,7 +181,7 @@ export default function Dashboard() {
           </div>
           <figure className="gar-figure">
             <div className="gar-figure__img">
-              <img src={`${BASE}/images/iceberg.jpg`} width={2048} height={1614} alt="An iceberg photographed at the waterline: a small tip above the surface and a far larger mass below." fetchPriority="high" />
+              <img src={`${BASE}/images/iceberg.svg`} width={268} height={261} alt="An illustration of an iceberg at the waterline: a small tip above the surface and a far larger mass below." fetchPriority="high" />
               <span className="gar-figure__line" aria-hidden="true" />
               <div className="gar-ledger">
                 <div>
