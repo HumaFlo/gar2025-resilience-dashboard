@@ -119,6 +119,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 .gar-hero { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 3.5rem); }
 .gar-hero__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .gar-hero__grid > * { animation: gar-enter 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.gar-hero__grid > div:first-child { align-self: center; }
 .gar-hero__grid > :nth-child(2) { animation-delay: 0.08s; }
 .gar-hero h1 { font-size: var(--gar-step-4); line-height: 0.98; letter-spacing: -0.035em; font-weight: 700; margin-top: 0.75rem; }
 .gar-hero__lede { font-size: var(--gar-step-1); line-height: 1.4; max-width: 34rem; margin-top: 1.25rem; }
@@ -132,19 +133,19 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 .gar-btn:active { transform: translateY(1px); }
 .gar-link { font-family: var(--gar-font-head); font-weight: 600; min-height: 2.75rem; display: inline-flex; align-items: center; }
 
-.gar-figure { margin: 0; background: var(--gar-sheet); }
-.gar-figure__img { position: relative; display: grid; aspect-ratio: 2048 / 1614; overflow: clip; background: var(--gar-ink); }
+.gar-figure { margin: 0; }
+.gar-figure__img { position: relative; display: grid; aspect-ratio: 2048 / 1614; overflow: clip; }
 /* Match the artwork's waterline (58/261) to the overlay's 49%. */
-.gar-figure__img img { position: absolute; right: 0; bottom: 0; display: block; width: auto; height: 65.7%; }
+.gar-figure__img img { position: absolute; left: min(39%, 12rem); bottom: 0; display: block; width: auto; height: 65.7%; }
 .gar-figure__line { position: absolute; z-index: 1; left: 0; right: 0; top: 49%; height: 0; border-top: 2px dashed var(--gar-accent); pointer-events: none; }
-.gar-figure figcaption { border-top: 2px solid var(--gar-ink); }
+.gar-figure figcaption { background: var(--gar-sheet); }
 .gar-ledger { position: relative; z-index: 2; display: grid; grid-template-rows: 49fr 51fr; min-width: 0; }
-.gar-ledger > div { width: max-content; max-width: 50%; padding: 0.6rem 0.5rem; background: color-mix(in srgb, var(--gar-ink) 84%, transparent); }
+.gar-ledger > div { width: max-content; max-width: 55%; padding: 0.6rem 0.5rem; }
 .gar-ledger > div:first-child { align-self: end; justify-self: start; margin-bottom: 0.5rem; }
 .gar-ledger > div + div { align-self: start; justify-self: start; margin-top: calc(0.5rem + 2px); }
-.gar-ledger .label { display: block; color: var(--gar-sheet); line-height: 1.3; }
-.gar-ledger .big { display: block; font-family: var(--gar-font-head); font-weight: 700; font-size: var(--gar-step-3); line-height: 1; letter-spacing: -0.03em; margin-block: 0.25rem 0.15rem; color: var(--gar-sheet); }
-.gar-ledger .accent .big { color: var(--gar-viz-ramp-3); }
+.gar-ledger .label { display: block; color: var(--gar-ink); line-height: 1.3; }
+.gar-ledger .big { display: block; font-family: var(--gar-font-head); font-weight: 700; font-size: var(--gar-step-3); line-height: 1; letter-spacing: -0.03em; margin-block: 0.25rem 0.15rem; color: var(--gar-ink); }
+.gar-ledger .accent .big { color: var(--gar-accent); }
 .gar-figure__note { padding: 0.6rem 1rem; font-size: var(--gar-step--1); color: var(--gar-muted); }
 
 /* ---------- KPI strip ---------- */
@@ -473,6 +474,7 @@ html:has(.gar) { scroll-behavior: smooth; scroll-padding-top: calc(var(--gar-mas
 /* ---------- responsive ---------- */
 @media (max-width: 64rem) {
   .gar-hero__grid, .gar-sec__head, .gar-cols, .gar-cols--7-5, .gar-money, .gar-play, .gar-atlas__intro, .gar-atlas__main, .gar-foot__grid { grid-template-columns: minmax(0, 1fr); }
+  .gar-ledger > div { max-width: 50%; }
   .gar-kpis ul, .gar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gar-kpis li:nth-child(3), .gar-stats li:nth-child(3) { padding-left: 0; border-left: 0; }
   .gar-kpis li:nth-child(n+3), .gar-stats li:nth-child(n+3) { border-top: 1px solid var(--gar-rule); }
